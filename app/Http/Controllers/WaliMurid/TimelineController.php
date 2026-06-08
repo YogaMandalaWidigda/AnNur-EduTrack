@@ -15,7 +15,6 @@ class TimelineController extends Controller
     {
         $user = auth()->user();
 
-        // Get classes where wali murid's children are enrolled
         $childrenClassIds = \App\Models\Siswa::where('wali_murid_id', $user->id)
             ->with('kelas')
             ->get()

@@ -1,8 +1,8 @@
 <script setup>
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
 import InputTeks from '@/Components/InputTeks.vue';
 import LabelInput from '@/Components/LabelInput.vue';
 import PesanErrorInput from '@/Components/PesanErrorInput.vue';
@@ -15,18 +15,22 @@ const props = defineProps({
 const form = useForm({
     nama_lengkap: '',
     nama_panggilan: '',
-    nomor_induk_siswa: '',
-    jenis_kelamin: 'L',
+    nisn: '',
+    nomor_induk: '',
+    jenis_kelamin: '',
     tempat_lahir: '',
     tanggal_lahir: '',
     agama: 'Islam',
+    anak_ke: '',
     nama_ayah: '',
+    pekerjaan_ayah: '',
     nama_ibu: '',
+    pekerjaan_ibu: '',
     no_hp: '',
     alamat_jalan: '',
     alamat_kecamatan: '',
-    alamat_kabupaten: '',
-    alamat_provinsi: '',
+    alamat_kabupaten: 'Tulungagung',
+    alamat_provinsi: 'Jawa Timur',
     bb: '',
     tb: '',
     lk: '',
@@ -37,6 +41,13 @@ const form = useForm({
     kelas_id: ''
 });
 
+const listKecamatan = [
+    'Bandung', 'Besuki', 'Boyolangu', 'Campurdarat', 'Gondang',
+    'Kalidawir', 'Karangrejo', 'Kauman', 'Kedungwaru', 'Ngantru',
+    'Ngunut', 'Pagerwojo', 'Pakel', 'Pucanglaban', 'Rejotangan',
+    'Sendang', 'Sumbergempol', 'Tanggunggunung', 'Tulungagung'
+];
+
 watch(() => form.wali_murid_id, (newId) => {
     if (newId) {
         const guardian = props.guardians.find(g => g.id === newId);
@@ -46,12 +57,11 @@ watch(() => form.wali_murid_id, (newId) => {
     }
 });
 
+
+
 const submit = () => {
     form.post(route('admin.siswa.store'), {
         preserveScroll: true,
-        onError: () => {
-             console.log(form.errors);
-        }
     });
 };
 </script>
@@ -61,17 +71,18 @@ const submit = () => {
 
     <LayoutAdmin>
         <template #title>
-            Tambah Siswa
+            Tambah Siswa Baru
         </template>
 
-        <div class="mb-6 flex items-center gap-3">
-            <Link :href="route('admin.siswa.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-5 h-5" />
-            </Link>
-            <h1 class="text-lg font-bold text-slate-800">Tambah Siswa Baru</h1>
-        </div>
+        <Breadcrumb :items="[
+            { label: 'Manajemen Siswa', href: route('admin.siswa.index') },
+            { label: 'Tambah Siswa Baru' }
+        ]" />
 
         <form @submit.prevent="submit" class="space-y-6 pb-12">
+            
+
+
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-8">
                 
                 <!-- Identitas -->
@@ -81,22 +92,29 @@ const submit = () => {
                         <div class="md:col-span-2">
                             <LabelInput for="nama_lengkap" value="Nama Lengkap" />
                             <InputTeks id="nama_lengkap" v-model="form.nama_lengkap" type="text" class="w-full mt-1" required placeholder="Nama lengkap siswa"
-                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,]/g, '')" />
-                            <PesanErrorInput :message="form.errors.nama_lengkap" class="mt-1" />
+                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,\']/g, '')" />
                         </div>
                         <div>
                             <LabelInput for="nama_panggilan" value="Nama Panggilan" />
                             <InputTeks id="nama_panggilan" v-model="form.nama_panggilan" type="text" class="w-full mt-1" placeholder="Panggilan"
-                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,]/g, '')" />
+                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,\']/g, '')" />
                         </div>
                         <div>
-                            <LabelInput for="nomor_induk_siswa" value="Nomor Induk Siswa" />
-                            <InputTeks id="nomor_induk_siswa" v-model="form.nomor_induk_siswa" type="text" class="w-full mt-1" placeholder="Nomor induk siswa"
+                            <LabelInput for="nisn" value="NISN" />
+                            <InputTeks id="nisn" v-model="form.nisn" type="text" class="w-full mt-1" placeholder="10 digit Angka"
                                 oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                            <PesanErrorInput :message="form.errors.nisn" class="mt-1" />
+                        </div>
+                        <div>
+                            <LabelInput for="nomor_induk" value="NIK" />
+                            <InputTeks id="nomor_induk" v-model="form.nomor_induk" type="text" class="w-full mt-1" placeholder="10 digit Angka"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                            <PesanErrorInput :message="form.errors.nomor_induk" class="mt-1" />
                         </div>
                         <div>
                             <LabelInput for="jenis_kelamin" value="Jenis Kelamin" />
-                            <select id="jenis_kelamin" v-model="form.jenis_kelamin" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white">
+                            <select id="jenis_kelamin" v-model="form.jenis_kelamin" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white max-h-60 overflow-y-auto" >
+                                <option value="" selected disabled>Pilih Jenis Kelamin</option>
                                 <option value="L">Laki-laki</option>
                                 <option value="P">Perempuan</option>
                             </select>
@@ -106,8 +124,12 @@ const submit = () => {
                             <InputTeks id="agama" v-model="form.agama" type="text" class="w-full mt-1" required />
                         </div>
                         <div>
+                            <LabelInput for="anak_ke" value="Anak Ke Berapa" />
+                            <InputTeks id="anak_ke" v-model="form.anak_ke" type="text" class="w-full mt-1" placeholder="Anak Ke 1/2/3/ dst..."  oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+                        </div>
+                        <div>
                             <LabelInput for="tempat_lahir" value="Tempat Lahir" />
-                            <InputTeks id="tempat_lahir" v-model="form.tempat_lahir" type="text" class="w-full mt-1" required placeholder="Contoh: Jakarta" />
+                            <InputTeks id="tempat_lahir" v-model="form.tempat_lahir" type="text" class="w-full mt-1" required placeholder="Contoh: Bungur" />
                         </div>
                         <div>
                             <LabelInput for="tanggal_lahir" value="Tanggal Lahir" />
@@ -115,11 +137,10 @@ const submit = () => {
                         </div>
                         <div class="md:col-span-2">
                             <LabelInput for="kelas_id" value="Daftarkan Ke Kelas" />
-                            <select id="kelas_id" v-model="form.kelas_id" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white">
+                            <select id="kelas_id" v-model="form.kelas_id" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white max-h-60 overflow-y-auto">
                                 <option value="">-- Belum Masuk Kelas --</option>
                                 <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.nama }} (Tahun: {{ c.tahun_ajaran?.nama || '-' }})</option>
                             </select>
-                            <PesanErrorInput :message="form.errors.kelas_id" class="mt-1" />
                         </div>
                     </div>
                 </div>
@@ -131,12 +152,20 @@ const submit = () => {
                         <div>
                             <LabelInput for="nama_ayah" value="Nama Ayah" />
                             <InputTeks id="nama_ayah" v-model="form.nama_ayah" type="text" class="w-full mt-1" placeholder="Nama ayah"
-                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,]/g, '')" />
+                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,\']/g, '')" />
+                        </div>
+                        <div>
+                            <LabelInput for="pekerjaan_ayah" value="Pekerjaan Ayah" />
+                            <InputTeks id="pekerjaan_ayah" v-model="form.pekerjaan_ayah" type="text" class="w-full mt-1" placeholder="Pekerjaan ayah" />
                         </div>
                         <div>
                             <LabelInput for="nama_ibu" value="Nama Ibu" />
                             <InputTeks id="nama_ibu" v-model="form.nama_ibu" type="text" class="w-full mt-1" placeholder="Nama ibu"
-                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,]/g, '')" />
+                                oninput="this.value = this.value.replace(/[^a-zA-Z\s\.,\']/g, '')" />
+                        </div>
+                        <div>
+                            <LabelInput for="pekerjaan_ibu" value="Pekerjaan Ibu" />
+                            <InputTeks id="pekerjaan_ibu" v-model="form.pekerjaan_ibu" type="text" class="w-full mt-1" placeholder="Pekerjaan ibu" />
                         </div>
                         <div>
                             <LabelInput for="no_hp" value="Nomor Telepon / WA (diawali 08)" />
@@ -145,7 +174,7 @@ const submit = () => {
                         </div>
                         <div>
                             <LabelInput for="wali_murid_id" value="Tautkan Akun Wali" />
-                            <select id="wali_murid_id" v-model="form.wali_murid_id" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white">
+                            <select id="wali_murid_id" v-model="form.wali_murid_id" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white max-h-60 overflow-y-auto">
                                 <option value="">-- Pilih Akun Wali --</option>
                                 <option v-for="w in guardians" :key="w.id" :value="w.id">{{ w.name }}</option>
                             </select>
@@ -156,11 +185,14 @@ const submit = () => {
                         </div>
                         <div>
                             <LabelInput for="alamat_kecamatan" value="Kecamatan" />
-                            <InputTeks id="alamat_kecamatan" v-model="form.alamat_kecamatan" type="text" class="w-full mt-1" />
+                            <select id="alamat_kecamatan" v-model="form.alamat_kecamatan" class="w-full mt-1 border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer bg-white max-h-60 overflow-y-auto">
+                                <option value="" disabled>Pilih Kecamatan</option>
+                                <option v-for="kec in listKecamatan" :key="kec" :value="kec">{{ kec }}</option>
+                            </select>
                         </div>
                         <div>
                             <LabelInput for="alamat_kabupaten" value="Kabupaten / Kota" />
-                            <InputTeks id="alamat_kabupaten" v-model="form.alamat_kabupaten" type="text" class="w-full mt-1" />
+                            <InputTeks id="alamat_kabupaten" v-model="form.alamat_kabupaten" type="text" class="w-full mt-1 bg-slate-50 cursor-not-allowed text-slate-500" readonly />
                         </div>
                     </div>
                 </div>
@@ -171,15 +203,15 @@ const submit = () => {
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <LabelInput for="bb" value="Berat Badan (kg)" />
-                            <InputTeks id="bb" v-model="form.bb" type="number" step="0.1" class="w-full mt-1" />
+                            <InputTeks id="bb" v-model="form.bb" type="text" step="0.1" class="w-full mt-1"  oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                         </div>
                         <div>
                             <LabelInput for="tb" value="Tinggi Badan (cm)" />
-                            <InputTeks id="tb" v-model="form.tb" type="number" step="0.1" class="w-full mt-1" />
+                            <InputTeks id="tb" v-model="form.tb" type="text" step="0.1" class="w-full mt-1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                         </div>
                         <div>
                             <LabelInput for="lk" value="Lingkar Kepala (cm)" />
-                            <InputTeks id="lk" v-model="form.lk" type="number" step="0.1" class="w-full mt-1" />
+                            <InputTeks id="lk" v-model="form.lk" type="text" step="0.1" class="w-full mt-1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
                         </div>
                     </div>
                 </div>

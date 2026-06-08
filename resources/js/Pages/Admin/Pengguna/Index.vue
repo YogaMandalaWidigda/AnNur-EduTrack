@@ -6,14 +6,10 @@ import { debounce } from 'lodash';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import DialogKonfirmasi from '@/Components/DialogKonfirmasi.vue';
 
-// Import Partials
-import TabelPengguna from './Partials/TabelPengguna.vue';
-import FilterPengguna from './Partials/FilterPengguna.vue';
-import FormPengguna from './Partials/FormPengguna.vue';
+import TabelPengguna from './Components/TabelPengguna.vue';
+import FilterPengguna from './Components/FilterPengguna.vue';
+import FormPengguna from './Components/FormPengguna.vue';
 
-/**
- * Props & Data Initializer
- */
 const props = defineProps({
     users: Object,
     roles: Array,
@@ -31,9 +27,7 @@ const DEFAULT_USER_FORM = {
     profile_photo: null,
 };
 
-/**
- * Filter & Search Logic
- */
+// FILTER N SEARCH 
 const search = ref(props.filters.search || '');
 const role = ref(props.filters.role || '');
 
@@ -47,9 +41,6 @@ const submitFilters = debounce(() => {
 
 watch([search, role], submitFilters);
 
-/**
- * Form Management Logic
- */
 const isFormOpen = ref(false);
 const isEditing = ref(false);
 const currentPhotoUrl = ref('');
@@ -94,9 +85,6 @@ const submitForm = () => {
     }
 };
 
-/**
- * Delete Action Logic
- */
 const isDeleteOpen = ref(false);
 const userIdToDelete = ref(null);
 const isDeleting = ref(false);
@@ -127,7 +115,6 @@ const doDelete = () => {
     <LayoutAdmin>
         <template #title>Manajemen Pengguna</template>
 
-        <!-- Toolbars: Search, Filter, and Add Button -->
         <FilterPengguna 
             v-model:search="search"
             v-model:role="role"
@@ -135,14 +122,12 @@ const doDelete = () => {
             @add="openForm()"
         />
 
-        <!-- Data Table -->
         <TabelPengguna 
             :users="users"
             @edit="openForm"
             @delete="confirmDelete"
         />
 
-        <!-- Form Modal (Create/Edit) -->
         <FormPengguna 
             :show="isFormOpen"
             :is-editing="isEditing"
@@ -153,11 +138,10 @@ const doDelete = () => {
             @submit="submitForm"
         />
 
-        <!-- Delete Confirmation -->
         <DialogKonfirmasi
             :show="isDeleteOpen"
             title="Hapus Akun Pengguna?"
-            message="Pengguna tidak akan bisa lagi mengakses aplikasi. Tindakan ini tidak dapat dibatalkan."
+            message="Pengguna tidak akan bisa lagi mengakses Website An Nur Edutract Kembali."
             confirm-label="Ya, Hapus"
             :processing="isDeleting"
             @close="isDeleteOpen = false"

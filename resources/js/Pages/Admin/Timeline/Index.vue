@@ -244,9 +244,9 @@ const openLightbox = ({ media, index }) => {
         >
             <template #media-upload>
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Dokumentasi (Foto)</label>
-                    <input type="file" @change="onFileChange" multiple accept="image/png, image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
-                    <p class="text-[10px] text-slate-400 mt-1">Hanya mendukung format JPG dan PNG.</p>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Dokumentasi (Foto/Video)</label>
+                    <input type="file" @change="onFileChange" multiple accept="image/*,video/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+                    <p class="text-[10px] text-slate-400 mt-1">Mendukung format gambar (JPG/PNG) dan video (MP4/MOV/AVI) maksimal 50MB.</p>
                     <div v-if="mediaPreview.length" class="flex flex-wrap gap-2 mt-3">
                         <div v-for="(m, i) in mediaPreview" :key="i" class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group">
                             <img v-if="m.tipe === 'image'" :src="m.url" class="w-full h-full object-cover" />

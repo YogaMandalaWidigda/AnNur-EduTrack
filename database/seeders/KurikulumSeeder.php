@@ -43,9 +43,11 @@ class KurikulumSeeder extends Seeder
                 'jenis' => 'Intrakurikuler',
                 'semester' => 'Ganjil',
                 'objectives' => [
-                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Membiasakan diri bersikap santun dan saling menghargai perbedaan'],
+                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Membiasakan diri bersikap santun dan saling menghargai perbedaan antar teman'],
                     ['elemen' => 'Jati Diri', 'deskripsi' => 'Mengenal identitas diri dan bangga akan keunikan budaya daerahnya'],
-                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengenal simbol-simbol negara dan lagu kebangsaan Indonesia']
+                    ['elemen' => 'Jati Diri', 'deskripsi' => 'Menunjukkan kemampuan bekerja sama dan berbagi dalam kegiatan kelompok'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengenal simbol-simbol negara dan lagu kebangsaan Indonesia'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mampu menyimak cerita dan menceritakan kembali dengan kata-kata sendiri']
                 ]
             ],
             [
@@ -53,9 +55,23 @@ class KurikulumSeeder extends Seeder
                 'jenis' => 'Intrakurikuler',
                 'semester' => 'Genap',
                 'objectives' => [
-                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Melakukan ibadah bersama teman dengan saling bertoleransi'],
+                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Melakukan ibadah bersama teman dengan saling bertoleransi dan menghormati'],
                     ['elemen' => 'Jati Diri', 'deskripsi' => 'Membangun hubungan sosial secara sehat dan menunjukkan rasa empati kepada sesama'],
-                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengungkapkan gagasan, ide, dan perasaan menggunakan kosakata yang terus bertambah']
+                    ['elemen' => 'Jati Diri', 'deskripsi' => 'Mengelola emosi diri dengan baik saat berinteraksi dengan teman'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengungkapkan gagasan, ide, dan perasaan menggunakan kosakata yang terus bertambah'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengenal konsep bilangan dan operasi sederhana melalui kegiatan bermain']
+                ]
+            ],
+            [
+                'nama' => 'Tubuhku Sehat (Kesehatan & Kebugaran)',
+                'jenis' => 'Intrakurikuler',
+                'semester' => 'Ganjil',
+                'objectives' => [
+                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Mensyukuri nikmat kesehatan sebagai anugerah Tuhan dengan merawat tubuh'],
+                    ['elemen' => 'Jati Diri', 'deskripsi' => 'Menunjukkan kemampuan motorik kasar melalui kegiatan fisik seperti berlari, melompat, dan melempar'],
+                    ['elemen' => 'Jati Diri', 'deskripsi' => 'Membiasakan pola hidup sehat: mencuci tangan, gosok gigi, dan makan teratur'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengenal nama-nama anggota tubuh dan fungsinya melalui lagu dan permainan'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mampu menggunakan alat tulis dan media seni untuk melatih motorik halus']
                 ]
             ],
             [
@@ -67,7 +83,17 @@ class KurikulumSeeder extends Seeder
                     ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengenal berbagai bentuk geometri, simbol angka, dan pola warna'],
                     ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Mengekspresikan diri secara bebas kreatif melalui media gambar, musik, dan gerak tari']
                 ]
-            ]
+            ],
+            [
+                'nama' => 'Proyek Bersama (Kolaborasi & Gotong Royong)',
+                'jenis' => 'Kokurikuler',
+                'semester' => 'Ganjil',
+                'objectives' => [
+                    ['elemen' => 'Nilai Agama dan Budi Pekerti', 'deskripsi' => 'Menerapkan nilai tolong-menolong dan gotong royong dalam kegiatan sehari-hari'],
+                    ['elemen' => 'Jati Diri', 'deskripsi' => 'Berpartisipasi aktif dalam proyek kelompok dengan penuh tanggung jawab'],
+                    ['elemen' => 'Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni', 'deskripsi' => 'Merancang dan membuat karya sederhana dari bahan daur ulang secara bersama']
+                ]
+            ],
         ];
 
         $this->processThemes($ta, $themes);
@@ -90,25 +116,16 @@ class KurikulumSeeder extends Seeder
                 ]
             ],
             [
-                'nama' => 'Keluargaku (Anggota Keluarga)',
-                'jenis' => 'Intrakurikuler',
+                'nama' => 'Panen Karya (Pameran Hasil Belajar)',
+                'jenis' => 'Kokurikuler',
                 'semester' => 'Ganjil',
                 'objectives' => [
-                    ['elemen' => 'Nilai Agama dan Moral', 'deskripsi' => 'Membiasakan berdoa sebelum dan sesudah melakukan kegiatan bersama keluarga'],
-                    ['elemen' => 'Sosial Emosional', 'deskripsi' => 'Menunjukkan sikap kerjasama dan tolong menolong antar anggota keluarga'],
-                    ['elemen' => 'Bahasa', 'deskripsi' => 'Mengungkapkan bahasa secara verbal santun kepada orang tua']
+                    ['elemen' => 'Nilai Agama dan Moral', 'deskripsi' => 'Mensyukuri hasil karya yang telah dibuat dengan cara merawat dan menjaganya'],
+                    ['elemen' => 'Sosial Emosional', 'deskripsi' => 'Menampilkan karya dengan percaya diri di depan teman dan orang tua'],
+                    ['elemen' => 'Bahasa', 'deskripsi' => 'Mampu mempresentasikan dan menjelaskan hasil karya kepada orang lain'],
+                    ['elemen' => 'Seni', 'deskripsi' => 'Menghasilkan karya seni yang mencerminkan kreativitas dan imajinasi anak']
                 ]
             ],
-            [
-                'nama' => 'Lingkunganku (Sekolah Tercinta)',
-                'jenis' => 'Intrakurikuler',
-                'semester' => 'Genap',
-                'objectives' => [
-                    ['elemen' => 'Fisik Motorik', 'deskripsi' => 'Melatih motorik halus dengan melipat, menggunting, dan menempel'],
-                    ['elemen' => 'Kognitif', 'deskripsi' => 'Mampu memecahkan masalah sederhana sehari-hari di kelas'],
-                    ['elemen' => 'Seni', 'deskripsi' => 'Menampilkan pertunjukan menyanyi lagu anak-anak secara berkelompok']
-                ]
-            ]
         ];
 
         $this->processThemes($ta, $themes);

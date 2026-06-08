@@ -14,8 +14,18 @@ return new class extends Migration
             $table->foreignId('kelas_id')->nullable()->constrained('kelas')->nullOnDelete();
             $table->foreignId('tahun_ajaran_id')->nullable()->constrained('tahun_ajaran')->nullOnDelete();
             $table->foreignId('guru_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->json('data_nilai')->nullable();
+
+            // --- Periode Penilaian ---
+            $table->enum('jenis', ['Mingguan', 'Bulanan', 'Semester'])->default('Mingguan');
+            $table->date('tanggal')->nullable();                    
+            $table->date('tanggal_akhir')->nullable();               
+
+            // --- Data Nilai & Narasi ---
+            $table->json('data_nilai')->nullable();                  
+            $table->json('narasi_per_tujuan')->nullable();          
             $table->text('catatan')->nullable();
+            $table->json('fotos')->nullable();                      
+
             $table->timestamps();
         });
     }

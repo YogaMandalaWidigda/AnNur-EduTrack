@@ -4,36 +4,38 @@ import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { debounce } from 'lodash';
 import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/vue/24/outline';
-import TabelSiswa from './Partials/TabelSiswa.vue';
-import ModalDetailSiswa from './Partials/ModalDetailSiswa.vue';
+import TabelSiswa from './Components/TabelSiswa.vue';
+import IdentityModal from '@/Components/IdentityModal.vue';
+import ModalIdentitasSiswa from './Components/ModalIdentitasSiswa.vue';
 import DialogKonfirmasi from '@/Components/DialogKonfirmasi.vue';
 
 const props = defineProps({
     students: Object,
     guardians: Array,
-    classes: Array,
+    namaKelasUnik: Array,
     activeYear: Object,
     years: Array,
     filters: Object
 });
 
 const search = ref(props.filters.search || '');
-const kelasId = ref(props.filters.kelas_id || '');
+const kelasNama = ref(props.filters.kelas_nama || '');
 const tahunAjaranId = ref(props.filters.tahun_ajaran_id ?? '');
 const isDetailModalOpen = ref(false);
+const isIdentitasModalOpen = ref(false);
 const isDeleteModalOpen = ref(false);
 const selectedStudent = ref(null);
 const studentIdToDelete = ref(null);
 const isDeleting = ref(false);
 
-watch([search, kelasId, tahunAjaranId], debounce(() => {
+watch([search, kelasNama, tahunAjaranId], debounce(() => {
     doSearch();
 }, 300));
 
 const doSearch = () => {
     router.get(route('admin.siswa.index'), {
         search: search.value,
-        kelas_id: kelasId.value,
+        kelas_nama: kelasNama.value,
         tahun_ajaran_id: tahunAjaranId.value
     }, {
         preserveState: true,
@@ -43,7 +45,7 @@ const doSearch = () => {
 
 const resetSearch = () => {
     search.value = '';
-    kelasId.value = '';
+    kelasNama.value = '';
     tahunAjaranId.value = '';
     router.get(route('admin.siswa.index'), {}, { preserveState: true, replace: true });
 };
@@ -52,7 +54,7 @@ const resetSearch = () => {
 const exportUrl = () => {
     const params = new URLSearchParams();
     if (search.value)        params.append('search',          search.value);
-    if (kelasId.value)       params.append('kelas_id',        kelasId.value);
+    if (kelasNama.value)     params.append('kelas_nama',      kelasNama.value);
     if (tahunAjaranId.value) params.append('tahun_ajaran_id', tahunAjaranId.value);
     return route('admin.siswa.export') + (params.toString() ? '?' + params.toString() : '');
 };
@@ -64,6 +66,16 @@ const openDetailModalDasar = (item) => {
 
 const closeDetailModalDasar = () => {
     isDetailModalOpen.value = false;
+    selectedStudent.value = null;
+};
+
+const openIdentitasModal = (item) => {
+    selectedStudent.value = item;
+    isIdentitasModalOpen.value = true;
+};
+
+const closeIdentitasModal = () => {
+    isIdentitasModalOpen.value = false;
     selectedStudent.value = null;
 };
 
@@ -107,19 +119,19 @@ const confirmDelete = () => {
 
                 <select 
                     v-model="tahunAjaranId"
-                    class="w-full md:w-48 bg-white border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer text-slate-600"
+                    class="w-full md:w-48 bg-white border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer text-slate-600 max-h-60 overflow-y-auto"
                 >
                     <option value="">Semua Tahun</option>
                     <option v-for="yr in years" :key="yr.id" :value="yr.id">{{ yr.nama }}</option>
                 </select>
 
-                <select 
-                    v-model="kelasId"
-                    class="w-full md:w-48 bg-white border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer text-slate-600"
+                <select
+                    v-model="kelasNama"
+                    class="w-full md:w-48 bg-white border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer text-slate-600 max-h-60 overflow-y-auto"
                 >
-                    <option value="">Semua Siswa</option>
+                    <option value="">Semua Kelas</option>
                     <option value="unassigned">Belum Masuk Kelas</option>
-                    <option v-for="kls in classes" :key="kls.id" :value="kls.id">{{ kls.nama }}</option>
+                    <option v-for="nama in namaKelasUnik" :key="nama" :value="nama">Kelas {{ nama }}</option>
                 </select>
             </div>
 
@@ -145,14 +157,22 @@ const confirmDelete = () => {
             :students="students"
             :activeYear="activeYear"
             @view="openDetailModalDasar"
+            @cetak="openIdentitasModal"
             @delete="deleteStudent"
         />
 
         <!-- Detail ModalDasar -->
-        <ModalDetailSiswa
+        <IdentityModal
             :show="isDetailModalOpen"
-            :student="selectedStudent"
+            :anak="selectedStudent"
             @close="closeDetailModalDasar"
+        />
+
+        <!-- Identitas Modal -->
+        <ModalIdentitasSiswa
+            :show="isIdentitasModalOpen"
+            :student="selectedStudent"
+            @close="closeIdentitasModal"
         />
 
         <!-- Delete Confirmation ModalDasar -->

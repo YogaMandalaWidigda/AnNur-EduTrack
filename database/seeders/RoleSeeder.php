@@ -7,13 +7,8 @@ use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     * Membuat role: admin, guru, wali_murid
-     */
     public function run(): void
     {
-        // Reset cached roles & permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         Role::firstOrCreate(['name' => 'admin',     'guard_name' => 'web']);

@@ -3,7 +3,8 @@ import { ref, watch } from 'vue';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { debounce } from 'lodash';
-import { ArrowLeftIcon, MagnifyingGlassIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { MagnifyingGlassIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     year: Object,
@@ -24,14 +25,12 @@ watch(search, debounce(() => {
     <Head :title="`Arsip ${year.nama}`" />
 
     <LayoutAdmin>
-        <template #title>
-            <div class="flex items-center gap-4">
-                <Link :href="route('admin.arsip.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-6 h-6" />
-                </Link>
-                <span>Arsip {{ year.nama }}</span>
-            </div>
-        </template>
+        <template #title>Arsip Data</template>
+
+        <Breadcrumb :items="[
+            { label: 'Arsip Data', href: route('admin.arsip.index') },
+            { label: year.nama }
+        ]" />
 
         <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
             <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
@@ -58,6 +57,7 @@ watch(search, debounce(() => {
                         </thead>
                         <tbody class="divide-y divide-slate-50">
                             <tr v-for="(kls, index) in classes" :key="kls.id" class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-8 py-5 text-center font-medium">{{ index + 1 }}</td>
                                 <td class="px-8 py-5">
                                     <div class="font-bold text-slate-700">{{ kls.nama }}</div>
                                     <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">{{ year.nama_kurikulum || 'K13' }}</div>
@@ -77,7 +77,7 @@ watch(search, debounce(() => {
                                 </td>
                             </tr>
                             <tr v-if="classes.length === 0">
-                                <td colspan="5" class="px-8 py-16 text-center text-slate-400 italic font-medium">Tidak ada data kelas pada tahun ajaran ini.</td>
+                                <td colspan="5" class="px-8 py-16 text-center text-slate-400 italic font-medium">Tidak ada kelas yang terdaftar pada tahun ajaran ini.</td>
                             </tr>
                         </tbody>
                     </table>

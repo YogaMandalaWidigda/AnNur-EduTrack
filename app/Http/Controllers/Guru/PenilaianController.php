@@ -11,10 +11,18 @@ use App\Models\NarasiPenilaian;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
+use App\Services\PenilaianService;
 
 class PenilaianController extends Controller
 {
+    protected PenilaianService $penilaianService;
+
+    public function __construct(PenilaianService $penilaianService)
+    {
+        $this->penilaianService = $penilaianService;
+    }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -60,7 +68,7 @@ class PenilaianController extends Controller
         $narasiMap = [];
 
         if ($kelasId) {
-            // Pembersihan otomatis data rusak (tanggal null) dari versi sebelumnya
+            // Hapus data rusak (tanggal null, bukan Semester) dari versi lama
             Penilaian::whereNull('tanggal')->where('jenis', '!=', 'Semester')->delete();
 
             $kelas = Kelas::with(['siswas', 'tahun_ajaran'])->findOrFail($kelasId);
@@ -79,9 +87,22 @@ class PenilaianController extends Controller
 
             $penilaianData = $penilaianQuery->get()->keyBy('siswa_id');
 
-            // Untuk Semester, hitung juga jumlah arsip mingguan & bulanan per siswa
+            // Hitung progres penilaian per siswa (untuk indikator status di UI)
             $arsipCounts = [];
-            if ($jenis === 'Semester') {
+            if ($jenis === 'Bulanan') {
+                $bulanMulai = \Carbon\Carbon::parse($tanggal)->startOfMonth()->toDateString();
+                $bulanAkhir  = \Carbon\Carbon::parse($tanggal)->endOfMonth()->toDateString();
+                foreach ($siswas as $siswa) {
+                    $arsipCounts[$siswa->id] = [
+                        'mingguan_bulan_ini' => Penilaian::where('siswa_id', $siswa->id)
+                            ->where('kelas_id', $kelasId)
+                            ->where('tahun_ajaran_id', $selectedYear?->id)
+                            ->where('jenis', 'Mingguan')
+                            ->whereBetween('tanggal', [$bulanMulai, $bulanAkhir])
+                            ->count(),
+                    ];
+                }
+            } elseif ($jenis === 'Semester') {
                 foreach ($siswas as $siswa) {
                     $arsipCounts[$siswa->id] = [
                         'mingguan' => Penilaian::where('siswa_id', $siswa->id)
@@ -175,13 +196,12 @@ class PenilaianController extends Controller
             'fotos.*'      => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        // Keamanan Ketat: Pastikan guru benar-benar mengajar kelas ini
+        // Validasi: pastikan guru benar-benar mengajar kelas ini
         Kelas::where(function ($q) use ($user) {
             $q->where('guru_id', $user->id)
               ->orWhere('guru_pendamping_id', $user->id);
         })->findOrFail($request->kelas_id);
 
-        // Upload foto-foto baru
         $fotoPaths = [];
         if ($request->hasFile('fotos')) {
             foreach ($request->file('fotos') as $foto) {
@@ -211,25 +231,24 @@ class PenilaianController extends Controller
             $tanggalAkhir = null;
         }
 
-        // Pastikan variabel tanggal untuk create/update juga sinkron
+        // Sinkronkan variabel tanggal untuk Mingguan
         if ($request->jenis === 'Mingguan') {
-            $tanggal = $matchCriteria['tanggal'];
+            $tanggal      = $matchCriteria['tanggal'];
             $tanggalAkhir = $matchCriteria['tanggal_akhir'];
         }
 
         $existing = Penilaian::where($matchCriteria)->first();
+        $isBaru = false;
 
         if ($existing) {
-            // Arsipkan data lama sebelum di-update (Mingguan & Bulanan)
+            // Arsipkan state lama sebelum update (Mingguan & Bulanan)
             if (in_array($request->jenis, ['Mingguan', 'Bulanan'])) {
                 $existing->archiveCurrentState();
             }
 
-            // Gabung foto lama dengan foto baru (jika ada)
             $existingFotos = $existing->fotos ?? [];
             $allFotos = array_merge($existingFotos, $fotoPaths);
 
-            // Untuk Bulanan & Semester: hanya narasi & catatan yang bisa diubah manual
             if ($request->jenis === 'Mingguan') {
                 $existing->update([
                     'guru_id'           => $user->id,
@@ -262,27 +281,36 @@ class PenilaianController extends Controller
                 'catatan'           => $request->catatan,
                 'fotos'             => count($fotoPaths) ? $fotoPaths : null,
             ]);
+            $isBaru = true;
         }
 
-        // Jika Mingguan, otomatis rekap ke Bulanan
+        // Rekap otomatis ke Bulanan (setiap simpan Mingguan)
         if ($request->jenis === 'Mingguan') {
-            $this->rekapBulanan(
+            $this->penilaianService->rekapBulanan(
                 $request->siswa_id,
                 $request->kelas_id,
                 $request->tahun_ajaran_id,
                 $user->id,
-                $tanggal // tanggal minggu → ambil bulannya
+                $tanggal
             );
         }
 
-        // Jika Mingguan atau Bulanan, otomatis rekap ke Semester
+        // Rekap otomatis ke Semester (setiap simpan Mingguan atau Bulanan)
         if (in_array($request->jenis, ['Mingguan', 'Bulanan'])) {
-            $this->rekapSemester(
+            $this->penilaianService->rekapSemester(
                 $request->siswa_id,
                 $request->kelas_id,
                 $request->tahun_ajaran_id,
                 $user->id
             );
+        }
+
+        if ($request->jenis === 'Mingguan' && $isBaru) {
+            $siswa = \App\Models\Siswa::find($request->siswa_id);
+            if ($siswa && $siswa->no_hp) {
+                $pesan = "Halo Ayah/Bunda,\n\nPenilaian mingguan mengenai anak anda *{$siswa->nama_lengkap}* sudah diunggah oleh guru kelas. Silakan cek aplikasi An Nur EduTrack untuk melihat rincian perkembangan ananda.\n\nTerima kasih.";
+                $this->sendFonnteNotification($siswa->no_hp, $pesan);
+            }
         }
 
         // Redirect dengan parameter filter agar state terjaga
@@ -296,9 +324,6 @@ class PenilaianController extends Controller
         ])->with('success', 'Penilaian berhasil disimpan.');
     }
 
-    /**
-     * Hapus foto dari penilaian
-     */
     public function deleteFoto(Request $request, $penilaianId)
     {
         $user = Auth::user();
@@ -323,212 +348,7 @@ class PenilaianController extends Controller
         return response()->json(['success' => true]);
     }
 
-    /**
-     * Rekap nilai bulanan berdasarkan semua penilaian mingguan dalam bulan tsb.
-     * Rata-rata setiap tujuan → Bulanan (dibulatkan).
-     */
-    private function rekapBulanan(int $siswaId, int $kelasId, int $tahunAjaranId, int $guruId, string $tanggalMinggu): void
-    {
-        // Ambil bulan dari tanggal minggu
-        $bulanMulai = \Carbon\Carbon::parse($tanggalMinggu)->startOfMonth()->toDateString();
-        $bulanAkhir  = \Carbon\Carbon::parse($tanggalMinggu)->endOfMonth()->toDateString();
-
-        // Semua penilaian mingguan dalam bulan ini
-        $mingguan = Penilaian::where('siswa_id', $siswaId)
-            ->where('kelas_id', $kelasId)
-            ->where('tahun_ajaran_id', $tahunAjaranId)
-            ->where('jenis', 'Mingguan')
-            ->whereBetween('tanggal', [$bulanMulai, $bulanAkhir])
-            ->get();
-
-        if ($mingguan->isEmpty()) {
-            return;
-        }
-
-        // Hitung rata-rata per tujuan dalam bulan ini
-        $nilaiAggregate = [];
-        $nilaiCount     = [];
-
-        foreach ($mingguan as $p) {
-            $dataNilai = $p->data_nilai ?? [];
-            foreach ($dataNilai as $elemen => $tujuans) {
-                if (!is_array($tujuans)) continue;
-                foreach ($tujuans as $tujuan => $nilai) {
-                    if ($nilai === null) continue;
-                    $key = $elemen . '||' . $tujuan;
-                    $nilaiAggregate[$key] = ($nilaiAggregate[$key] ?? 0) + $nilai;
-                    $nilaiCount[$key]     = ($nilaiCount[$key] ?? 0) + 1;
-                }
-            }
-        }
-
-        $bulananNilai  = [];
-        $bulananNarasi = []; // { tujuanId => 'gabungan narasi' }
-
-        foreach ($nilaiAggregate as $key => $total) {
-            [$elemen, $tujuan] = explode('||', $key, 2);
-            if (!isset($bulananNilai[$elemen])) $bulananNilai[$elemen] = [];
-            $bulananNilai[$elemen][$tujuan] = round($total / $nilaiCount[$key]);
-        }
-
-        // Gabung narasi per tujuan dari semua mingguan dalam bulan ini
-        $tujuanList = \App\Models\TujuanPembelajaran::whereHas('narasis')
-            ->with(['elemen', 'narasis'])->get();
-
-        foreach ($tujuanList as $tp) {
-            $elemenNama = $tp->elemen->nama ?? 'Umum';
-            $nilaiRataRata = $bulananNilai[$elemenNama][$tp->deskripsi] ?? null;
-            if ($nilaiRataRata === null) continue;
-
-            // Kumpulkan semua narasi unik dari penilaian mingguan untuk tujuan ini
-            $narasiList = [];
-            foreach ($mingguan as $p) {
-                // Prioritas: narasi yang sudah diedit guru di mingguan
-                $narasiEdit = $p->narasi_per_tujuan[$tp->id] ?? null;
-                if ($narasiEdit) {
-                    $narasiList[] = $narasiEdit;
-                } else {
-                    // Fallback: narasi default dari tabel narasi_penilaian
-                    $nilaiMinggu = $p->data_nilai[$elemenNama][$tp->deskripsi] ?? null;
-                    $narasiDefault = $tp->narasis->firstWhere('nilai', $nilaiMinggu)?->narasi;
-                    if ($narasiDefault) $narasiList[] = $narasiDefault;
-                }
-            }
-
-            // Buat paragraf gabungan yang unik (hapus duplikat, gabungkan)
-            $narasiUnik = array_values(array_unique($narasiList));
-            if (!empty($narasiUnik)) {
-                $bulananNarasi[$tp->id] = implode(' ', $narasiUnik);
-            }
-        }
-
-        // Update atau buat penilaian bulanan
-        Penilaian::updateOrCreate(
-            [
-                'siswa_id'        => $siswaId,
-                'kelas_id'        => $kelasId,
-                'tahun_ajaran_id' => $tahunAjaranId,
-                'jenis'           => 'Bulanan',
-                'tanggal'         => $bulanMulai,
-            ],
-            [
-                'guru_id'           => $guruId,
-                'data_nilai'        => $bulananNilai,
-                'narasi_per_tujuan' => $bulananNarasi,
-                'catatan'           => 'Rekap otomatis dari ' . $mingguan->count() . ' penilaian mingguan bulan ' . \Carbon\Carbon::parse($bulanMulai)->translatedFormat('F Y'),
-            ]
-        );
-    }
-
-    /**
-     * Rekap nilai semester berdasarkan rata-rata semua penilaian bulanan.
-     * Rata-rata terakhir dari setiap tujuan pembelajaran → Semester.
-     */
-    private function rekapSemester(int $siswaId, int $kelasId, int $tahunAjaranId, int $guruId): void
-    {
-        // Ambil semua penilaian Bulanan
-        $bulanan = Penilaian::where('siswa_id', $siswaId)
-            ->where('kelas_id', $kelasId)
-            ->where('tahun_ajaran_id', $tahunAjaranId)
-            ->where('jenis', 'Bulanan')
-            ->orderBy('tanggal', 'desc')
-            ->get();
-
-        if ($bulanan->isEmpty()) {
-            // Fallback: gunakan mingguan jika bulanan belum ada
-            $bulanan = Penilaian::where('siswa_id', $siswaId)
-                ->where('kelas_id', $kelasId)
-                ->where('tahun_ajaran_id', $tahunAjaranId)
-                ->where('jenis', 'Mingguan')
-                ->orderBy('tanggal', 'desc')
-                ->get();
-        }
-
-        if ($bulanan->isEmpty()) {
-            return;
-        }
-
-        // Hitung rata-rata per elemen → tujuan
-        $nilaiAggregate = [];
-        $nilaiCount     = [];
-
-        foreach ($bulanan as $p) {
-            $dataNilai = $p->data_nilai ?? [];
-            foreach ($dataNilai as $elemen => $tujuans) {
-                if (!is_array($tujuans)) continue;
-                foreach ($tujuans as $tujuan => $nilai) {
-                    if ($nilai === null) continue;
-                    $key = $elemen . '||' . $tujuan;
-                    $nilaiAggregate[$key] = ($nilaiAggregate[$key] ?? 0) + $nilai;
-                    $nilaiCount[$key]     = ($nilaiCount[$key] ?? 0) + 1;
-                }
-            }
-        }
-
-        // Bangun data_nilai semester (rata-rata dibulatkan)
-        $semesterNilai  = [];
-        $semesterNarasi = []; // { tujuanId => 'gabungan narasi semester' }
-
-        foreach ($nilaiAggregate as $key => $total) {
-            [$elemen, $tujuan] = explode('||', $key, 2);
-            if (!isset($semesterNilai[$elemen])) $semesterNilai[$elemen] = [];
-            $semesterNilai[$elemen][$tujuan] = round($total / $nilaiCount[$key]);
-        }
-
-        // Gabung narasi per tujuan dari semua penilaian bulanan
-        $tujuanList = \App\Models\TujuanPembelajaran::whereHas('narasis')
-            ->with(['elemen', 'narasis'])->get();
-
-        foreach ($tujuanList as $tp) {
-            $elemenNama    = $tp->elemen->nama ?? 'Umum';
-            $nilaiSemester = $semesterNilai[$elemenNama][$tp->deskripsi] ?? null;
-            if ($nilaiSemester === null) continue;
-
-            $narasiList = [];
-            foreach ($bulanan as $p) {
-                // Prioritas: narasi yang sudah diedit guru di bulanan
-                $narasiEdit = $p->narasi_per_tujuan[$tp->id] ?? null;
-                if ($narasiEdit) {
-                    $narasiList[] = $narasiEdit;
-                } else {
-                    $nilaiB = $p->data_nilai[$elemenNama][$tp->deskripsi] ?? null;
-                    $narasiDefault = $tp->narasis->firstWhere('nilai', $nilaiB)?->narasi;
-                    if ($narasiDefault) $narasiList[] = $narasiDefault;
-                }
-            }
-
-            // Satu narasi final yang sudah digabung, duplikat dihapus
-            $narasiUnik = array_values(array_unique($narasiList));
-            if (!empty($narasiUnik)) {
-                // Untuk semester: gunakan narasi dari nilai rata-rata semester sebagai paragraf utama
-                $narasiSemesterDefault = $tp->narasis->firstWhere('nilai', $nilaiSemester)?->narasi;
-                if ($narasiSemesterDefault) array_unshift($narasiUnik, $narasiSemesterDefault);
-                $semesterNarasi[$tp->id] = implode(' ', array_values(array_unique($narasiUnik)));
-            }
-        }
-
-        // Update atau buat penilaian semester
-        Penilaian::updateOrCreate(
-            [
-                'siswa_id'        => $siswaId,
-                'kelas_id'        => $kelasId,
-                'tahun_ajaran_id' => $tahunAjaranId,
-                'jenis'           => 'Semester',
-            ],
-            [
-                'guru_id'           => $guruId,
-                'data_nilai'        => $semesterNilai,
-                'narasi_per_tujuan' => $semesterNarasi,
-                'tanggal'           => null,
-                'tanggal_akhir'     => null,
-                'catatan'           => 'Rekap otomatis dari ' . $bulanan->count() . ' penilaian bulanan.',
-            ]
-        );
-    }
-
-    /**
-     * Lihat arsip/riwayat penilaian per siswa per periode
-     */
+  
     public function arsip(Request $request, $penilaianId)
     {
         $penilaian = Penilaian::with('arsips')->findOrFail($penilaianId);
@@ -539,67 +359,67 @@ class PenilaianController extends Controller
         ]);
     }
 
-    /**
-     * Ambil daftar hari Senin dalam satu bulan tertentu.
-     */
-    private function getMondays(string $bulan): array
-    {
-        $carbon = \Carbon\Carbon::createFromFormat('Y-m', $bulan)->startOfMonth();
-        $mondays = [];
-        
-        $date = $carbon->copy();
-        // Jika bukan hari Senin, cari Senin pertama SETELAH tanggal 1 (atau pada tanggal 1)
-        if (!$date->isMonday()) {
-            $date->next(\Carbon\Carbon::MONDAY);
-        }
-        
-        while ($date->format('Y-m') === $bulan) {
-            $mondays[] = $date->copy();
-            $date->addWeek();
-        }
-        
-        return $mondays;
-    }
 
-    /**
-     * Hitung minggu ke-berapa saat ini dalam bulan (berdasarkan Senin).
-     */
     private function getCurrentWeekNumber(): int
     {
-        $now = now();
-        $bulan = $now->format('Y-m');
-        $mondays = $this->getMondays($bulan);
-        
-        foreach ($mondays as $idx => $monday) {
-            if ($now->between($monday, $monday->copy()->endOfWeek())) {
-                return $idx + 1;
-            }
-        }
-        return 1;
+        $day = now()->day;
+        if ($day <= 7) return 1;
+        if ($day <= 14) return 2;
+        if ($day <= 21) return 3;
+        if ($day <= 28) return 4;
+        return 5;
     }
 
-    /**
-     * Hitung rentang tanggal dari bulan (YYYY-MM) dan minggu ke-N.
-     * Menggunakan sistem Senin-Minggu (7 hari penuh).
-     * @return array [tanggal_mulai, tanggal_akhir]
-     */
     private function getWeekRange(string $bulan, int $minggu): array
     {
-        $mondays = $this->getMondays($bulan);
-        // Fallback jika minggu tidak ditemukan
-        $monday = $mondays[$minggu - 1] ?? ($mondays[0] ?? \Carbon\Carbon::createFromFormat('Y-m', $bulan)->startOfMonth());
+        $startOfMonth = \Carbon\Carbon::createFromFormat('Y-m', $bulan)->startOfMonth();
+        $endOfMonth = $startOfMonth->copy()->endOfMonth();
+        
+        $startDay = ($minggu - 1) * 7 + 1;
+        $startDate = $startOfMonth->copy()->day(min($startDay, $endOfMonth->day));
+        
+        $endDate = $startDate->copy()->addDays(6);
+        if ($endDate->gt($endOfMonth)) {
+            $endDate = $endOfMonth->copy();
+        }
         
         return [
-            $monday->toDateString(),
-            $monday->copy()->addDays(6)->toDateString()
+            $startDate->toDateString(),
+            $endDate->toDateString()
         ];
     }
 
-    /**
-     * Hitung jumlah minggu (Senin) dalam sebulan.
-     */
-    private function getTotalWeeksInMonth(string $bulan): int
+        private function getTotalWeeksInMonth(string $bulan): int
     {
-        return count($this->getMondays($bulan));
+        $endOfMonth = \Carbon\Carbon::createFromFormat('Y-m', $bulan)->endOfMonth();
+        return $endOfMonth->day > 28 ? 5 : 4;
+    }
+
+    private function sendFonnteNotification(string $target, string $message): void
+    {
+        $token = trim(env('FONTE_TOKEN'));
+        $url = env('FONTE_URL', 'https://api.fonnte.com/send');
+
+        if (!$token) {
+            \Illuminate\Support\Facades\Log::warning("Fonnte token is not set. Cannot send notification to {$target}");
+            return;
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $token,
+            ])->post($url, [
+                'target'  => $target,
+                'message' => $message,
+            ]);
+
+            $responseData = $response->json();
+            if (!$response->successful() || (isset($responseData['status']) && $responseData['status'] !== true)) {
+                $reason = $responseData['reason'] ?? $response->body();
+                \Illuminate\Support\Facades\Log::error("Failed to send notification via Fonnte: " . $reason);
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Error sending notification via Fonnte: " . $e->getMessage());
+        }
     }
 }

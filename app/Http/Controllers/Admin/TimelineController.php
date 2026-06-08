@@ -167,7 +167,7 @@ class TimelineController extends Controller
             'kelas_id'     => 'nullable|required_if:tipe,kelas|exists:kelas,id',
             'is_published' => 'boolean',
             'media'        => 'nullable|array|max:10',
-            'media.*'      => 'file|mimes:jpg,jpeg,png,mp4,mov,avi|max:20480',
+            'media.*'      => 'file|mimes:jpg,jpeg,png,gif,webp,mp4,mov,avi|max:51200',
         ];
 
         if ($isUpdate) {

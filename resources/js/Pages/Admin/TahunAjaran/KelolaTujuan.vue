@@ -2,7 +2,8 @@
 import { ref } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
-import { ArrowLeftIcon, PencilIcon, TrashIcon, PlusIcon, ArrowDownTrayIcon, DocumentPlusIcon } from '@heroicons/vue/24/outline';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { PencilIcon, TrashIcon, PlusIcon, ArrowDownTrayIcon, DocumentPlusIcon } from '@heroicons/vue/24/outline';
 import InputTeks from '@/Components/InputTeks.vue';
 import LabelInput from '@/Components/LabelInput.vue';
 import ModalEditTujuanDasar from './ModalEditTujuanDasar.vue';
@@ -38,22 +39,10 @@ const importForm = useForm({
     file: null
 });
 
-const isImportNarasiModalOpen = ref(false);
-const selectedTemaForImportNarasi = ref(null);
-const importNarasiForm = useForm({
-    file: null
-});
-
 const openImportModalDasar = (tema) => {
     selectedTemaForImport.value = tema;
     importForm.reset();
     isImportModalDasarOpen.value = true;
-};
-
-const openImportNarasiModal = (tema) => {
-    selectedTemaForImportNarasi.value = tema;
-    importNarasiForm.reset();
-    isImportNarasiModalOpen.value = true;
 };
 
 const submitImport = () => {
@@ -62,16 +51,6 @@ const submitImport = () => {
         onSuccess: () => {
             isImportModalDasarOpen.value = false;
             importForm.reset();
-        }
-    });
-};
-
-const submitImportNarasi = () => {
-    importNarasiForm.post(route('admin.tahun-ajaran.narasi.import', selectedTemaForImportNarasi.value.id), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isImportNarasiModalOpen.value = false;
-            importNarasiForm.reset();
         }
     });
 };
@@ -130,18 +109,14 @@ const getObjectivesByElement = (tema, elementId) => {
         </template>
 
         <!-- Header -->
-        <div class="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <Link :href="route('admin.tahun-ajaran.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-5 h-5" />
-                </Link>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-800">Atur Kurikulum & Tujuan</h1>
-                    <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest leading-none">TAHUN AJARAN: {{ year.nama }}</p>
-                </div>
-            </div>
+        <Breadcrumb :items="[
+            { label: 'Tahun Ajaran', href: route('admin.tahun-ajaran.index') },
+            { label: year.nama, href: route('admin.tahun-ajaran.temas.create', year.id) },
+            { label: 'Atur Tujuan Pembelajaran' }
+        ]" />
 
-            <Link :href="route('admin.tahun-ajaran.elemen.index')" class="w-full md:w-auto text-indigo-600 hover:text-indigo-800 text-xs font-bold uppercase tracking-widest transition-all">
+        <div class="flex justify-end mb-4">
+            <Link :href="route('admin.tahun-ajaran.elemen.index')" class="text-indigo-600 hover:text-indigo-800 text-xs font-bold uppercase tracking-widest transition-all">
                 Kelola Elemen Master &rarr;
             </Link>
         </div>
@@ -166,13 +141,13 @@ const getObjectivesByElement = (tema, elementId) => {
                         </div>
                     </div>
                     <div class="flex gap-2">
+                        <Link :href="route('admin.narasi-penilaian.index')" class="text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-indigo-500 hover:text-indigo-600 px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
+                            <PencilIcon class="w-4 h-4" />
+                            Edit Narasi Langsung
+                        </Link>
                         <button @click="openImportModalDasar(tema)" class="text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-emerald-500 hover:text-emerald-600 px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
                             <ArrowDownTrayIcon class="w-4 h-4" />
-                            Import Tujuan
-                        </button>
-                        <button @click="openImportNarasiModal(tema)" class="text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-indigo-500 hover:text-indigo-600 px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
-                            <ArrowDownTrayIcon class="w-4 h-4" />
-                            Import Narasi Penilaian
+                            Import Data (Tujuan & Narasi)
                         </button>
                     </div>
                 </div>
@@ -263,7 +238,7 @@ const getObjectivesByElement = (tema, elementId) => {
         <ModalDasar :show="isImportModalDasarOpen" @close="isImportModalDasarOpen = false">
             <div class="p-8">
                 <div class="mb-6">
-                    <h3 class="text-lg font-bold text-slate-800">Import Tujuan Pembelajaran</h3>
+                    <h3 class="text-lg font-bold text-slate-800">Import Data (Tujuan & Narasi)</h3>
                     <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-1">
                         TEMA: {{ selectedTemaForImport?.nama }}
                     </p>
@@ -274,11 +249,15 @@ const getObjectivesByElement = (tema, elementId) => {
                     <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
                         <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-widest mb-2">Petunjuk Import</h4>
                         <p class="text-sm text-indigo-600 mb-3 leading-relaxed">
-                            Pastikan data Anda sesuai dengan format template yang disediakan. Sistem akan otomatis mendeteksi Elemen Kurikulum atau membuat baru jika belum ada.
+                            Gunakan template Excel ini untuk menambah atau mengubah <strong>Tujuan Pembelajaran</strong> sekaligus <strong>Narasi Penilaiannya (Skala 1-5)</strong> secara bersamaan.
                         </p>
+                        <ul class="list-disc ml-4 mb-4 text-xs text-indigo-600 space-y-1">
+                            <li>Untuk <strong>menambah tujuan baru</strong>: Kosongkan kolom ID, lalu isi Elemen Pembelajaran, Deskripsi Tujuan, dan narasinya.</li>
+                            <li>Untuk <strong>mengubah tujuan/narasi lama</strong>: Jangan ubah/hapus kolom ID. Anda bisa mengedit teks pada kolom Deskripsi atau kolom Narasi.</li>
+                        </ul>
                         <a :href="route('admin.tahun-ajaran.tujuans.template', selectedTemaForImport?.id || 0)" class="inline-flex items-center gap-2 bg-white text-indigo-600 font-bold text-xs px-4 py-2 rounded-lg border border-indigo-200 hover:bg-indigo-600 hover:text-white transition-all">
                             <ArrowDownTrayIcon class="w-4 h-4" />
-                            Download Template Excel
+                            Download Template Tujuan & Narasi
                         </a>
                     </div>
 
@@ -314,60 +293,7 @@ const getObjectivesByElement = (tema, elementId) => {
             </div>
         </ModalDasar>
 
-        <!-- Import Narasi ModalDasar -->
-        <ModalDasar :show="isImportNarasiModalOpen" @close="isImportNarasiModalOpen = false">
-            <div class="p-8">
-                <div class="mb-6">
-                    <h3 class="text-lg font-bold text-slate-800">Import Template Narasi Penilaian</h3>
-                    <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-1">
-                        TEMA: {{ selectedTemaForImportNarasi?.nama }}
-                    </p>
-                </div>
-
-                <form @submit.prevent="submitImportNarasi" class="space-y-6">
-                    <!-- Info Template -->
-                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
-                        <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-widest mb-2">Petunjuk Import Narasi</h4>
-                        <p class="text-sm text-indigo-600 mb-3 leading-relaxed">
-                            Template Excel ini berisi daftar Tujuan Pembelajaran yang sudah ada pada tema ini. Anda cukup mengisi kolom BB (Skala 1) sampai Menonjol (Skala 5) untuk masing-masing tujuan.
-                        </p>
-                        <a :href="route('admin.tahun-ajaran.narasi.template', selectedTemaForImportNarasi?.id || 0)" class="inline-flex items-center gap-2 bg-white text-indigo-600 font-bold text-xs px-4 py-2 rounded-lg border border-indigo-200 hover:bg-indigo-600 hover:text-white transition-all">
-                            <ArrowDownTrayIcon class="w-4 h-4" />
-                            Download Template Narasi Excel
-                        </a>
-                    </div>
-
-                    <!-- Input File -->
-                    <div>
-                        <LabelInput for="file_excel_narasi" value="Upload File Excel" class="text-xs font-semibold text-slate-600 mb-2" />
-                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 hover:bg-indigo-50/50 transition-all group">
-                            <input 
-                                type="file" 
-                                id="file_excel_narasi" 
-                                accept=".xlsx, .xls, .csv"
-                                @input="importNarasiForm.file = $event.target.files[0]"
-                                class="hidden"
-                            />
-                            <label for="file_excel_narasi" class="cursor-pointer flex flex-col items-center">
-                                <DocumentPlusIcon class="w-8 h-8 text-slate-400 group-hover:text-indigo-500 mb-3 transition-colors" />
-                                <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-600 transition-colors">
-                                    {{ importNarasiForm.file ? importNarasiForm.file.name : 'Klik untuk memilih file' }}
-                                </span>
-                                <span class="text-xs text-slate-400 mt-1">Format: .xlsx, .xls, .csv</span>
-                            </label>
-                        </div>
-                        <div v-if="importNarasiForm.errors.file" class="text-red-500 text-xs mt-2 font-medium">{{ importNarasiForm.errors.file }}</div>
-                    </div>
-
-                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                        <button type="button" @click="isImportNarasiModalOpen = false" class="text-slate-500 px-4 py-2 text-sm font-medium hover:bg-slate-50 rounded-lg transition-colors">Batal</button>
-                        <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold shadow-lg shadow-indigo-50 disabled:opacity-50 transition-all" :disabled="importNarasiForm.processing || !importNarasiForm.file">
-                            {{ importNarasiForm.processing ? 'Mengimpor...' : 'Mulai Import Narasi' }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </ModalDasar>
+        <!-- Removed Import Narasi ModalDasar -->
 
         <ModalEditTujuanDasar 
             :show="isEditModalDasarOpen" 
@@ -387,5 +313,3 @@ const getObjectivesByElement = (tema, elementId) => {
         />
     </LayoutAdmin>
 </template>
-
-

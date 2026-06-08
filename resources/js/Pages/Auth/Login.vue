@@ -3,8 +3,8 @@ import { ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import LayoutLogin from '@/Layouts/LayoutLogin.vue';
 import { DevicePhoneMobileIcon, UserIcon } from '@heroicons/vue/24/outline';
-import UsernameForm from './Partials/UsernameForm.vue';
-import WhatsappForm from './Partials/WhatsappForm.vue';
+import UsernameForm from './Components/UsernameForm.vue';
+import WhatsappForm from './Components/WhatsappForm.vue';
 
 const loginMethod = ref('username'); 
 </script>
@@ -20,13 +20,13 @@ const loginMethod = ref('username');
             <!-- Header Logo & Title -->
             <div class="text-center font-poppins">
                 <h1 class="text-3xl font-extrabold text-gray-950">
-                    SIMPAUD
-                    <span class="text-emerald-600"> TK ISLAM </span>
-                    <span class="text-yellow-500"> AN NUR </span>
+                    <!-- SIMPAUD -->
+                    <span class="text-emerald-600"> AN NUR </span>
+                    <span class="text-yellow-500"> EDUTRACT</span>
                 </h1>
 
                 <p class="text-sm text-gray-400 mt-2">
-                    Sistem Informasi Penilaian Anak Usia Dini
+                    SISTEM PENILAIAN & MONITORING SISWA TK ISLAM AN NUR
                 </p>
             </div>
 

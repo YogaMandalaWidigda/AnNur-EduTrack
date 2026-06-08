@@ -48,27 +48,29 @@ const checkAndTriggerFlash = () => {
         triggerNotifikasi(page.props.flash.success, 'success');
     } else if (page.props.flash?.error) {
         triggerNotifikasi(page.props.flash.error, 'error');
+    } else if (page.props.errors && Object.keys(page.props.errors).length > 0) {
+        triggerNotifikasi('Terdapat kesalahan input, silakan periksa kembali form Anda.', 'error');
     } else if (page.props.status) {
         triggerNotifikasi(page.props.status, 'success');
     }
 };
 
-let removeFinishListener;
-
 onMounted(() => {
     // Cek flash saat komponen pertama kali dimuat (initial load)
     checkAndTriggerFlash();
-
-    // Cek flash setiap kali ada request (visit) Inertia selesai
-    // Ini menyelesaikan bug "spam" karena event ini akan selalu dipanggil
-    // meskipun string flash.success bernilai sama persis.
-    removeFinishListener = router.on('finish', () => {
-        checkAndTriggerFlash();
-    });
 });
 
+watch(() => page.props.flash, () => {
+    checkAndTriggerFlash();
+}, { deep: true });
+
+watch(() => page.props.errors, () => {
+    if (page.props.errors && Object.keys(page.props.errors).length > 0) {
+        checkAndTriggerFlash();
+    }
+}, { deep: true });
+
 onUnmounted(() => {
-    if (removeFinishListener) removeFinishListener();
 });
 </script>
 

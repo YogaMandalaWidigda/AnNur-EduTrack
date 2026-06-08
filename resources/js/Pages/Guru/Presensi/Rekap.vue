@@ -35,31 +35,23 @@ watch(search, debounce(setFilter, 300));
     <LayoutGuru>
         <template #title>Rekap Presensi</template>
 
-        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-            <div class="flex flex-col md:flex-row gap-4 w-full">
-                
-                <!-- Search Input -->
-                <div class="relative">
-                    <MagnifyingGlassIcon class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input v-model="search" type="text" placeholder="Cari nama siswa..."
-                        class="w-full md:w-72 bg-white border border-slate-200 rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400" />
+            <div class="mb-6 flex flex-col md:flex-row gap-4">
+                <!-- Cari Siswa -->
+                <div class="relative group w-full flex-1">
+                    <input type="text" v-model="search" placeholder="Cari Nama Siswa"
+                    class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all placeholder:text-slate-400"/>
+                    <div class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                        <MagnifyingGlassIcon class="w-4 h-4" />
+                    </div>
                 </div>
                 <!-- Bulan Selection -->
                 <input type="month" v-model="selectedBulan" @change="setFilter"
                     class="w-full md:w-48 bg-white border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all text-slate-600" />
-            </div>
         </div>
 
         <div class="space-y-6 pb-10">
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-8 py-5 border-b border-slate-50 bg-slate-50/20 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Ringkasan Kehadiran Bulanan</h3>
-                        <p class="text-xs font-bold text-slate-700 mt-2">Periode: <span class="text-emerald-600">{{ bulan }}</span></p>
-                    </div>
-                </div>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>

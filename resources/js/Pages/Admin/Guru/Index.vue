@@ -4,8 +4,8 @@ import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { debounce } from 'lodash';
 import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/vue/24/outline';
-import TabelGuru from './Partials/TabelGuru.vue';
-import ModalFormGuru from './Partials/ModalFormGuru.vue';
+import TabelGuru from './Components/TabelGuru.vue';
+import ModalFormGuru from './Components/ModalFormGuru.vue';
 import ModalKonfirmasiHapus from '@/Components/ModalKonfirmasiHapus.vue';
 
 const props = defineProps({

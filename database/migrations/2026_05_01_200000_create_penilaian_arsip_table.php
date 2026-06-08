@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Tabel arsip untuk menyimpan riwayat penilaian mingguan & bulanan
-     * yang di-overwrite oleh penilaian terbaru.
-     */
     public function up(): void
     {
         Schema::create('penilaian_arsip', function (Blueprint $table) {

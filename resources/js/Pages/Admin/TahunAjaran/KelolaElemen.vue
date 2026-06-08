@@ -3,10 +3,11 @@ import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import InputTeks from '@/Components/InputTeks.vue';
 import LabelInput from '@/Components/LabelInput.vue';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
 import ModalEditElemenDasar from './ModalEditElemenDasar.vue';
 import DialogKonfirmasi from '@/Components/DialogKonfirmasi.vue';
 import { ref } from 'vue';
-import { ArrowLeftIcon, PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
+import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
     elements: Array
@@ -54,20 +55,13 @@ const confirmDelete = () => {
 
     <LayoutAdmin>
         <template #title>
-            Kurikulum & Materi
+            Kelola Elemen Kurikulum
         </template>
 
-        <div class="mb-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <Link :href="route('admin.tahun-ajaran.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-5 h-5" />
-                </Link>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-800">Kelola Elemen Kurikulum</h1>
-                    <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest leading-none">Master Data Elemen</p>
-                </div>
-            </div>
-        </div>
+        <Breadcrumb :items="[
+            { label: 'Tahun Ajaran', href: route('admin.tahun-ajaran.index') },
+            { label: 'Kelola Elemen Kurikulum' }
+        ]" />
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Form Card -->

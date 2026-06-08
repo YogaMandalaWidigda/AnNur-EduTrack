@@ -17,6 +17,8 @@ class UserSeeder extends Seeder
             [
                 'name'              => 'Admin Kelas A',
                 'username'          => 'admin.a',
+                'no_hp'             => '081111111111',
+                'profile_photo'     => null,
                 'password'          => Hash::make('Admin123'),
                 'email_verified_at' => now(),
             ]
@@ -29,6 +31,8 @@ class UserSeeder extends Seeder
             [
                 'name'              => 'Admin Kelas B',
                 'username'          => 'admin.b',
+                'no_hp'             => '082222222222',
+                'profile_photo'     => null,
                 'password'          => Hash::make('Admin123'),
                 'email_verified_at' => now(),
             ]
@@ -37,16 +41,16 @@ class UserSeeder extends Seeder
 
         // Data Guru
         $gurus = [
-            ['email' => 'sitimalikah@gmail.com', 'name' => 'Siti Malikah', 'pass' => 'Sitimalikah123'],
-            ['email' => 'nifanur@gmail.com', 'name' => 'Nifa Nur Alimah', 'pass' => 'Nifanur123'],
-            ['email' => 'elyyunaifah@gmail.com', 'name' => 'Ely Yunaifah', 'pass' => 'Elyyunaifah123'],
-            ['email' => 'anida@gmail.com', 'name' => 'Anida', 'pass' => 'Anida123'],
-            ['email' => 'sukarti@gmail.com', 'name' => 'Sukarti', 'pass' => 'Sukarti123'],
-            ['email' => 'niarizky@gmail.com', 'name' => 'Nia Rizky Rahmawati', 'pass' => 'Niarizky123'],
-            ['email' => 'usikhartini@gmail.com', 'name' => 'Usikhartini', 'pass' => 'Usikhartini123'],
-            ['email' => 'nanarizky@gmail.com', 'name' => 'Nana Rizky', 'pass' => 'Nanarizky123'],
-            ['email' => 'siticholifah@gmail.com', 'name' => 'Siti Cholifah', 'pass' => 'Siticholifah123'],
-            ['email' => 'deniyuliani@gmail.com', 'name' => 'Deni Yuliani', 'pass' => 'Deniyuliani123'],
+            ['email' => 'sitimalikah@gmail.com', 'name' => 'Siti Malikah', 'pass' => 'Sitimalikah123', 'hp' => '083333333331'],
+            ['email' => 'nifanur@gmail.com', 'name' => 'Nifa Nur Alimah', 'pass' => 'Nifanur123', 'hp' => '083333333332'],
+            ['email' => 'elyyunaifah@gmail.com', 'name' => 'Ely Yunaifah', 'pass' => 'Elyyunaifah123', 'hp' => '083333333333'],
+            ['email' => 'anida@gmail.com', 'name' => 'Anida', 'pass' => 'Anida123', 'hp' => '083333333334'],
+            ['email' => 'sukarti@gmail.com', 'name' => 'Sukarti', 'pass' => 'Sukarti123', 'hp' => '083333333335'],
+            ['email' => 'niarizky@gmail.com', 'name' => 'Nia Rizky Rahmawati', 'pass' => 'Niarizky123', 'hp' => '083333333336'],
+            ['email' => 'usikhartini@gmail.com', 'name' => 'Usikhartini', 'pass' => 'Usikhartini123', 'hp' => '083333333337'],
+            ['email' => 'nanarizky@gmail.com', 'name' => 'Nana Rizky', 'pass' => 'Nanarizky123', 'hp' => '083333333338'],
+            ['email' => 'siticholifah@gmail.com', 'name' => 'Siti Cholifah', 'pass' => 'Siticholifah123', 'hp' => '083333333339'],
+            ['email' => 'deniyuliani@gmail.com', 'name' => 'Deni Yuliani', 'pass' => 'Deniyuliani123', 'hp' => '083333333340'],
         ];
 
         foreach ($gurus as $guruData) {
@@ -55,6 +59,8 @@ class UserSeeder extends Seeder
                 [
                     'name'              => $guruData['name'],
                     'username'          => explode('@', $guruData['email'])[0],
+                    'no_hp'             => $guruData['hp'],
+                    'profile_photo'     => null,
                     'password'          => Hash::make($guruData['pass']),
                     'email_verified_at' => now(),
                 ]
@@ -62,21 +68,18 @@ class UserSeeder extends Seeder
             $guru->assignRole('guru');
         }
 
-        $walis = [
-            ['email' => 'anggaandrianto@gmail.com', 'name' => 'Angga Andrianto',  'pass' => 'Anggaandrianto123'],  
-            ['email' => 'dianratnawati@gmail.com',  'name' => 'Dian Ratnawati',   'pass' => 'Dianratnawati123'],   
-            ['email' => 'suyanto@gmail.com',        'name' => 'Suyanto',          'pass' => 'Suyanto123'],          
-            ['email' => 'abdulghofar@gmail.com',    'name' => 'Abdul Ghofar',     'pass' => 'Abdulghofar123'],     
-            ['email' => 'sugianto@gmail.com',       'name' => 'Sugianto',         'pass' => 'Sugianto123'],         
-            ['email' => 'purwanto@gmail.com',       'name' => 'Purwanto',         'pass' => 'Purwanto123'],        
-            ['email' => 'indrawati@gmail.com',      'name' => 'Indrawati',        'pass' => 'Indrawati123'],        
-            ['email' => 'ekocahyono@gmail.com',     'name' => 'Eko Cahyono',      'pass' => 'Ekocahyono123'],   
-            ['email' => 'radi@gmail.com',           'name' => 'Radi',             'pass' => 'Radi123'],             
-            ['email' => 'subakti@gmail.com',        'name' => 'Subakti',          'pass' => 'Subakti123'],      
-            ['email' => 'suwono@gmail.com',         'name' => 'Suwono',           'pass' => 'Suwono123'],           
-            ['email' => 'suwardi@gmail.com',        'name' => 'Suwardi',          'pass' => 'Suwardi123'],          
-            ['email' => 'sunarto@gmail.com',        'name' => 'Sunarto',          'pass' => 'Sunarto123'],       
-        ];
+        $walis = collect(SeedData::students())
+            ->unique('wali_nama')
+            ->map(function (array $data) {
+                return [
+                    'email' => SeedData::guardianEmail($data['wali_nama']),
+                    'name'  => $data['wali_nama'],
+                    'no_hp' => $data['no_hp'] ?? null,
+                    'pass'  => SeedData::guardianPassword($data['wali_nama']),
+                ];
+            })
+            ->values()
+            ->all();
 
         foreach ($walis as $waliData) {
             $wali = User::firstOrCreate(
@@ -84,6 +87,7 @@ class UserSeeder extends Seeder
                 [
                     'name'              => $waliData['name'],
                     'username'          => explode('@', $waliData['email'])[0],
+                    'no_hp'             => $waliData['no_hp'],
                     'password'          => Hash::make($waliData['pass']),
                     'email_verified_at' => now(),
                 ]

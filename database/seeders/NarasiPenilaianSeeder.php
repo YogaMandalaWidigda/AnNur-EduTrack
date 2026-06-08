@@ -9,9 +9,6 @@ use App\Models\NarasiPenilaian;
 class NarasiPenilaianSeeder extends Seeder
 {
     /**
-     * Seeder narasi penilaian per tujuan per nilai 1-5.
-     * Template narasi ini bisa diedit admin melalui menu Narasi Penilaian.
-     *
      * Skala nilai:
      * 1 = Belum Berkembang (BB)
      * 2 = Mulai Berkembang (MB)
@@ -46,12 +43,9 @@ class NarasiPenilaianSeeder extends Seeder
         $this->command->info('Narasi penilaian berhasil dibuat untuk ' . $tujuans->count() . ' tujuan pembelajaran.');
     }
 
-    /**
-     * Ambil template narasi berdasarkan kategori elemen pembelajaran.
-     */
+
     private function getTemplateByElemen(string $elemen): array
     {
-        // Template untuk elemen yang mengandung kata kunci tertentu
         if (str_contains($elemen, 'nilai') || str_contains($elemen, 'agama') || str_contains($elemen, 'moral')) {
             return [
                 1 => 'Ananda belum menunjukkan pemahaman dan pengamalan nilai-nilai agama dan moral dalam kegiatan sehari-hari. Membutuhkan bimbingan intensif dari guru dan orang tua.',

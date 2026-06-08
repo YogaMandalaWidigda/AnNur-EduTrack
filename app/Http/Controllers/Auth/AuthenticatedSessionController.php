@@ -26,10 +26,6 @@ class AuthenticatedSessionController extends Controller
         ]);
     }
 
-    /**
-     * Handle an incoming authentication request.
-     * Redirect berdasarkan role setelah login berhasil.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -50,7 +46,6 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('wali-murid.dashboard');
         }
 
-        // Fallback jika tidak memiliki role yang dikenal
         return redirect()->route('dashboard');
     }
 
@@ -71,14 +66,12 @@ class AuthenticatedSessionController extends Controller
         $otp = rand(100000, 999999);
         Cache::put('otp_' . $request->no_hp, $otp, now()->addMinutes(5));
 
-        // Kirim pesan WhatsApp menggunakan API Fonte/Fonnte
         $token = trim(env('FONTE_TOKEN'));
         $url = env('FONTE_URL', 'https://api.fonnte.com/send');
 
-        $message = "Kode OTP Anda untuk login SIAKAD TK ISLAM AN NUR adalah: *{$otp}*.\n\nKode ini berlaku selama 5 menit. Tolong jangan berikan kode ini kepada siapapun demi keamanan akun Anda.";
+        $message = "Kode OTP Anda untuk login AN NUR EDUTRACT adalah: *{$otp}*.\n\n Kode ini berlaku selama 5 menit. Tolong jangan berikan kode ini kepada siapapun demi keamanan akun Anda.";
 
         try {
-            // Mengirim request ke API Fonte
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'Authorization' => $token,
             ])->post($url, [
@@ -86,7 +79,6 @@ class AuthenticatedSessionController extends Controller
                 'message' => $message,
             ]);
 
-            // Mengecek apakah respons berhasil
             $responseData = $response->json();
             if ($response->successful() && isset($responseData['status']) && $responseData['status'] === true) {
                 Log::info("OTP sent to {$request->no_hp} via Fonte");
@@ -102,9 +94,6 @@ class AuthenticatedSessionController extends Controller
         }
     }
 
-    /**
-     * Login using OTP.
-     */
     public function loginWithOtp(Request $request): RedirectResponse
     {
         $request->validate([

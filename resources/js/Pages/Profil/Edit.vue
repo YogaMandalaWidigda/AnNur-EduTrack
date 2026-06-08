@@ -4,8 +4,8 @@ import { Head, usePage } from '@inertiajs/vue3';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import LayoutGuru from '@/Layouts/LayoutGuru.vue';
 import LayoutWali from '@/Layouts/LayoutWali.vue';
-import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
+import UpdateProfileInformationForm from './Components/UpdateProfileInformationForm.vue';
+import UpdatePasswordForm from './Components/UpdatePasswordForm.vue';
 
 const props = defineProps({
     mustVerifyEmail: Boolean,

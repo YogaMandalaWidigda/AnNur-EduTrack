@@ -1,14 +1,16 @@
 <script setup>
 import LayoutGuru from '@/Layouts/LayoutGuru.vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
-import { ArrowLeftIcon, PrinterIcon, CheckBadgeIcon, PencilSquareIcon, PhotoIcon, EyeIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import { ref, computed, watch, onMounted } from 'vue';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { CheckBadgeIcon, PencilSquareIcon, PhotoIcon, EyeIcon } from '@heroicons/vue/24/outline';
+import PrintRaportModal from './Components/PrintRaportModal.vue';
 
 const props = defineProps({
     siswa: Object, kelas: Object, tahunAjaran: Object,
     raport: Object, raportDraft: Object, semesterPenilaian: Object,
     curriculumItems: Object, penilaianBulanan: Array, penilaianMingguan: Array,
-    presensiRekap: Object, filters: Object,
+    curriculumSections: Object, presensiRekap: Object, filters: Object,
 });
 
 const skalaLabel = { 1: 'BB', 2: 'MB', 3: 'BSH', 4: 'BSB', 5: '★' };
@@ -37,12 +39,69 @@ const onFotoChange = (e) => {
 };
 const removeFotoPreview = (i) => { fotoFiles.value.splice(i, 1); fotoPreviews.value.splice(i, 1); };
 
+// Draft lokal menggunakan Local Storage
+const localDraftKey = computed(() => `draft_raport_${props.siswa?.id}_${props.kelas?.id}_${props.tahunAjaran?.id}`);
+
+watch(() => form.narasi_per_tujuan, (newVal) => {
+    localStorage.setItem(localDraftKey.value + '_narasi', JSON.stringify(newVal));
+}, { deep: true });
+watch(() => form.catatan_guru, (newVal) => {
+    localStorage.setItem(localDraftKey.value + '_catatan', newVal);
+});
+
+onMounted(() => {
+    const draftNarasi = localStorage.getItem(localDraftKey.value + '_narasi');
+    const draftCatatan = localStorage.getItem(localDraftKey.value + '_catatan');
+    
+    if (draftNarasi) {
+        const parsed = JSON.parse(draftNarasi);
+        Object.keys(parsed).forEach(id => {
+            form.narasi_per_tujuan[id] = parsed[id];
+        });
+    }
+    if (draftCatatan) {
+        form.catatan_guru = draftCatatan;
+    }
+});
+
+const clearDraft = () => {
+    localStorage.removeItem(localDraftKey.value + '_narasi');
+    localStorage.removeItem(localDraftKey.value + '_catatan');
+};
+
+const isAllFilled = computed(() => {
+    let allFilled = true;
+    if (!form.catatan_guru || form.catatan_guru.trim() === '') allFilled = false;
+    
+    Object.keys(props.curriculumItems || {}).forEach(elemen => {
+        (props.curriculumItems[elemen] || []).forEach(item => {
+            if (!form.narasi_per_tujuan[item.id] || form.narasi_per_tujuan[item.id].trim() === '') {
+                allFilled = false;
+            }
+        });
+    });
+    return allFilled;
+});
+
+const validationError = ref(false);
+
 const submit = (status = 'draft') => {
+    if (status === 'final' && !isAllFilled.value) {
+        validationError.value = true;
+        setTimeout(() => validationError.value = false, 5000);
+        return;
+    }
+
     form.status = status;
     form.fotos  = fotoFiles.value;
     form.post(route('guru.raport.store'), {
         forceFormData: true,
-        onSuccess: () => { editMode.value = false; fotoFiles.value = []; fotoPreviews.value = []; },
+        onSuccess: () => { 
+            clearDraft();
+            editMode.value = false; 
+            fotoFiles.value = []; 
+            fotoPreviews.value = []; 
+        },
     });
 };
 
@@ -84,14 +143,13 @@ const backUrl = computed(() =>
     <Head :title="'Raport – ' + siswa?.nama_lengkap" />
     <LayoutGuru>
         <template #title>
-            <div class="flex items-center gap-2">
-                <Link :href="backUrl" class="text-slate-400 hover:text-slate-600">
-                    <ArrowLeftIcon class="w-5 h-5" />
-                </Link>
-                Raport Siswa
-            </div>
+            Raport Siswa
         </template>
 
+        <Breadcrumb :items="[
+            { label: 'Raport Siswa', href: backUrl },
+            { label: siswa?.nama_lengkap ?? 'Detail Raport' }
+        ]" />
         <!-- TOOLBAR -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6 flex flex-wrap gap-3 items-center justify-between">
             <div>
@@ -107,7 +165,7 @@ const backUrl = computed(() =>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button @click="showModal = true"
+                <button v-if="semesterPenilaian" @click="showModal = true"
                     class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] px-5 py-2.5 rounded-xl uppercase tracking-widest transition-all">
                     <EyeIcon class="w-3.5 h-3.5" /> Preview Cetak
                 </button>
@@ -133,6 +191,14 @@ const backUrl = computed(() =>
 
         <!-- FORM EDIT -->
         <div v-if="editMode" class="space-y-6 mb-6">
+            <div v-if="validationError" class="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-[11px] font-medium text-rose-700 flex items-start gap-2 mb-4">
+                <span class="font-extrabold shrink-0">⚠</span>
+                <div>
+                    <p class="font-bold">Raport belum lengkap!</p>
+                    <p class="mt-1 text-rose-600">Anda harus mengisi semua narasi dan catatan guru sebelum menyimpannya secara final. Jika ingin menyimpan sementara, gunakan tombol <strong>Draft</strong>.</p>
+                </div>
+            </div>
+            
             <!-- Narasi Per Tujuan -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-8 py-5 border-b border-slate-50 bg-slate-50/20">
@@ -222,217 +288,20 @@ const backUrl = computed(() =>
     </LayoutGuru>
 
     <!-- ============ MODAL PREVIEW CETAK ============ -->
-    <Teleport to="body">
-        <Transition
-            enter-active-class="transition ease-out duration-200"
-            enter-from-class="opacity-0"
-            enter-to-class="opacity-100"
-            leave-active-class="transition ease-in duration-150"
-            leave-from-class="opacity-100"
-            leave-to-class="opacity-0">
-            <div v-if="showModal" class="raport-print-overlay fixed inset-0 z-[9999] flex items-start justify-center bg-black/70 backdrop-blur-sm overflow-y-auto py-8">
-
-                <!-- Tombol Tutup & Cetak -->
-                <div class="fixed top-4 right-4 flex gap-2 z-[10000] print-hide">
-                    <button onclick="window.print()"
-                        class="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold text-[10px] px-5 py-2.5 rounded-xl uppercase tracking-widest shadow-lg transition-all">
-                        <PrinterIcon class="w-4 h-4" /> Cetak / PDF
-                    </button>
-                    <button @click="showModal = false"
-                        class="flex items-center gap-2 bg-white text-slate-700 hover:bg-slate-100 font-bold text-[10px] px-5 py-2.5 rounded-xl uppercase tracking-widest shadow-lg transition-all">
-                        <XMarkIcon class="w-4 h-4" /> Tutup
-                    </button>
-                </div>
-
-                <!-- DOKUMEN RAPORT -->
-                <div class="raport-print bg-white shadow-2xl mx-auto mt-12"
-                    style="width: 794px; font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.5; padding: 48px 56px;">
-
-                    <!-- KOP -->
-                    <div style="text-align:center; margin-bottom: 12px;">
-                        <div style="font-size:14pt; font-weight:900; text-transform:uppercase; letter-spacing:0.5px;">LAPORAN HASIL PERKEMBANGAN PESERTA DIDIK</div>
-                        <div style="font-size:13pt; font-weight:900; text-transform:uppercase;">TK ISLAM AN-NUR BUNGUR</div>
-                        <div style="border-top: 4px solid black; margin-top: 10px;"></div>
-                        <div style="border-top: 1px solid black; margin-top: 2px;"></div>
-                    </div>
-
-                    <!-- INFO SISWA -->
-                    <table style="width:100%; margin-bottom:14px; font-size:11pt;">
-                        <tr>
-                            <td style="width:46%; vertical-align:top; padding-right:16px;">
-                                <table>
-                                    <tr>
-                                        <td style="white-space:nowrap; padding-right:6px;">Nama Peserta didik</td>
-                                        <td style="padding-right:6px;">:</td>
-                                        <td style="font-weight:900; text-transform:uppercase;">{{ siswa?.nama_lengkap }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-decoration:underline; white-space:nowrap;">Nomor induk</td>
-                                        <td style="padding-right:6px;">:</td>
-                                        <td>{{ siswa?.nomor_induk }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>NISN</td>
-                                        <td style="padding-right:6px;">:</td>
-                                        <td>{{ siswa?.nisn }}</td>
-                                    </tr>
-                                </table>
-                            </td>
-                            <td style="vertical-align:top;">
-                                <table>
-                                    <tr><td style="padding-right:6px; white-space:nowrap;">Kelompok</td><td style="padding-right:6px;">:</td><td>{{ kelas?.nama }}</td></tr>
-                                    <tr><td style="padding-right:6px;">Semester</td><td style="padding-right:6px;">:</td><td>{{ tahunAjaran?.semester ?? 'GANJIL' }}</td></tr>
-                                    <tr><td style="padding-right:6px; white-space:nowrap;">Tahun Pelajaran</td><td style="padding-right:6px;">:</td><td>{{ tahunAjaran?.nama }}</td></tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-
-                    <!-- A. PERKEMBANGAN ANAK -->
-                    <div style="font-weight:700; text-decoration:underline; margin-bottom:6px;">A.&nbsp;&nbsp; Perkembangan Anak</div>
-                    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:10.5pt;">
-                        <tbody>
-                            <tr v-for="(tujuans, elemen, idx) in curriculumItems" :key="elemen">
-                                <td style="border:1px solid black; text-align:center; vertical-align:middle; width:32px; padding:6px 4px; font-weight:700;">
-                                    {{ Object.keys(curriculumItems).indexOf(String(elemen)) + 1 }}
-                                </td>
-                                <td style="border:1px solid black; text-align:center; vertical-align:middle; width:110px; padding:6px 8px; font-weight:900; text-transform:uppercase; line-height:1.3;">
-                                    {{ elemen }}
-                                </td>
-                                <td style="border:1px solid black; vertical-align:top; padding:8px 12px; text-align:justify; line-height:1.7;">
-                                    <template v-for="item in tujuans" :key="item.id">
-                                        <p v-if="narasiData[item.id]" style="margin-bottom:4px;">
-                                            {{ narasiData[item.id] }}
-                                        </p>
-                                    </template>
-                                    <p v-if="!tujuans.some(t => narasiData[t.id])" style="color:#aaa; font-style:italic; font-size:9pt;">
-                                        Narasi belum diisi.
-                                    </p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- B. PERTUMBUHAN ANAK -->
-                    <div style="font-weight:700; text-decoration:underline; margin-bottom:6px;">B.&nbsp;&nbsp; Pertumbuhan Anak</div>
-                    <table style="margin-bottom:14px; font-size:10.5pt;">
-                        <tr><td style="padding-left:16px; padding-right:32px;">Berat Badan</td><td>:</td><td style="text-decoration:underline; padding-left:8px;">{{ siswa?.bb ?? '____' }} kg</td></tr>
-                        <tr><td style="padding-left:16px;">Tinggi Badan</td><td>:</td><td style="text-decoration:underline; padding-left:8px;">{{ siswa?.tb ?? '____' }} cm</td></tr>
-                        <tr><td style="padding-left:16px;">Lingkar kepala</td><td style="text-decoration:underline;">:</td><td style="text-decoration:underline; padding-left:8px;">{{ siswa?.lk ?? '____' }} cm</td></tr>
-                    </table>
-
-                    <!-- C. KEHADIRAN -->
-                    <div style="font-weight:700; text-decoration:underline; margin-bottom:6px;">C.&nbsp;&nbsp; Kehadiran</div>
-                    <table style="margin-bottom:14px; font-size:10.5pt;">
-                        <tr><td style="padding-left:16px; padding-right:32px;">Sakit</td><td style="text-decoration:underline;">:</td><td style="text-decoration:underline; padding-left:8px;">{{ presensiRekap?.sakit ?? 0 }} Hari</td></tr>
-                        <tr><td style="padding-left:16px;">Ijin</td><td style="text-decoration:underline;">:</td><td style="text-decoration:underline; padding-left:8px;">{{ presensiRekap?.izin ?? 0 }} Hari</td></tr>
-                        <tr><td style="padding-left:16px; white-space:nowrap;">Tanpa Keterangan</td><td style="text-decoration:underline;">:</td><td style="text-decoration:underline; padding-left:8px;">{{ (presensiRekap?.alpha ?? 0) > 0 ? presensiRekap.alpha + ' Hari' : '-' }}</td></tr>
-                    </table>
-
-                    <!-- D. KOMENTAR ORANG TUA -->
-                    <div style="font-weight:700; text-decoration:underline; margin-bottom:6px;">D.&nbsp;&nbsp; Komentar Orang Tua</div>
-                    <div style="border:1px solid black; min-height:80px; padding:8px 12px; margin-bottom:14px; font-size:10.5pt;">
-                        {{ raport?.catatan_guru ?? '' }}
-                    </div>
-
-                    <!-- E. FOTO DOKUMENTASI -->
-                    <template v-if="allFotos.length > 0">
-                        <div style="font-weight:700; text-decoration:underline; margin-bottom:8px;">E.&nbsp;&nbsp; Foto Dokumentasi</div>
-                        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:16px;">
-                            <div v-for="(f, i) in allFotos.slice(0, 8)" :key="i" style="text-align:center;">
-                                <div style="aspect-ratio:1; overflow:hidden; border:1px solid #ccc; border-radius:6px;">
-                                    <img :src="'/storage/' + f.path" style="width:100%; height:100%; object-fit:cover;" />
-                                </div>
-                                <div style="font-size:8pt; color:#777; margin-top:3px;">{{ f.label }}</div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- TANDA TANGAN -->
-                    <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:10.5pt;">
-                        <div style="text-align:center; width:220px;">
-                            <div>Mengetahui</div>
-                            <div style="text-decoration:underline;">Kepala TK ISLAM AN – NUR Bungur</div>
-                            <div style="height:70px;"></div>
-                            <div style="font-weight:900; text-decoration:underline;">SITI MALIKAH</div>
-                            <div>NIGTY. 19670526 200106 2 001</div>
-                        </div>
-                        <div style="text-align:center; width:220px;">
-                            <div>Tulungagung, {{ today }}</div>
-                            <div>Guru Kelompok {{ kelas?.nama }}</div>
-                            <div style="height:70px;"></div>
-                            <div style="font-weight:900; text-decoration:underline; text-transform:uppercase;">{{ namaGuru }}</div>
-                            <div v-if="nip">NIP. {{ nip }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
-    </Teleport>
+    <PrintRaportModal
+        :show="showModal"
+        :siswa="siswa"
+        :kelas="kelas"
+        :tahunAjaran="tahunAjaran"
+        :raport="raport"
+        :curriculumItems="curriculumItems"
+        :curriculumSections="curriculumSections"
+        :narasiData="narasiData"
+        :presensiRekap="presensiRekap"
+        :allFotos="allFotos"
+        :today="today"
+        :namaGuru="namaGuru"
+        :nip="nip"
+        @close="showModal = false"
+    />
 </template>
-
-<style>
-@media print {
-    /* Hide the entire app layout completely during print to prevent it from taking up empty space */
-    #app {
-        display: none !important;
-    }
-
-    /* Reset scroll and overflow for body and html during print */
-    html, body {
-        height: auto !important;
-        overflow: visible !important;
-        background: white !important;
-    }
-
-    /* Force the fixed modal backdrop container to be static and fully visible so children flow across pages */
-    .raport-print-overlay {
-        position: static !important;
-        overflow: visible !important;
-        height: auto !important;
-        width: 100% !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: block !important;
-    }
-
-    /* Hapus header/footer browser (waktu, judul tab, URL, nomor halaman) */
-    @page {
-        size: A4;
-        margin: 15mm 15mm;
-    }
-
-    /* Ensure the print overlay and its children are fully visible */
-    .raport-print-overlay,
-    .raport-print-overlay *,
-    .raport-print,
-    .raport-print * { 
-        visibility: visible !important; 
-    }
-
-    /* PENTING: gunakan relative bukan fixed agar konten multi-halaman */
-    .raport-print {
-        position: relative !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 auto !important;
-        box-shadow: none !important;
-        background: white !important;
-        overflow: visible !important;
-        height: auto !important;
-        font-size: 10pt !important;
-    }
-
-    /* Izinkan tabel menyambung antar halaman */
-    table { page-break-inside: auto; }
-    tr    { page-break-inside: avoid; }
-
-    /* Sembunyikan tombol */
-    .print-hide { display: none !important; }
-}
-</style>

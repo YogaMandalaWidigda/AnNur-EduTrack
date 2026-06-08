@@ -16,7 +16,7 @@ class TemaPembelajaranController extends Controller
     {
         $year = TahunAjaran::with(['temas' => function($q) {
             $q->with(['tujuans' => function($sq) {
-                $sq->with(['elemen', 'kelas']);
+                $sq->with(['elemen', 'kelas', 'narasis']);
             }]);
         }])->findOrFail($tahun_ajaran_id);
 
@@ -174,151 +174,6 @@ class TemaPembelajaranController extends Controller
     {
         $tema = TemaPembelajaran::findOrFail($id);
         
-        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        
-        $elements = ElemenPembelajaran::all();
-        
-        if ($elements->isEmpty()) {
-            $elementNames = [
-                'Capaian Agama dan Budi Pekerti',
-                'Capaian Jati Diri',
-                'Capaian Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni'
-            ];
-        } else {
-            $elementNames = $elements->pluck('nama')->toArray();
-        }
-
-        $colIndex = 1; // 1-based index for A
-        $colors = ['FFFDBA74', 'FFFDE047', 'FF86EFAC', 'FF93C5FD', 'FFD8B4FE']; // Orange, Yellow, Green, Blue, Purple
-        
-        foreach ($elementNames as $idx => $elName) {
-            $col1 = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex); // A
-            $col2 = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex + 1); // B
-            
-            // Merge Header Row 1
-            $sheet->mergeCells("{$col1}1:{$col2}1");
-            $sheet->setCellValue("{$col1}1", $elName);
-            
-            // Set No & Tujuan in Row 2
-            $sheet->setCellValue("{$col1}2", 'No');
-            $sheet->setCellValue("{$col2}2", 'Tujuan Pembelajaran');
-            
-            // Styling Row 1
-            $sheet->getStyle("{$col1}1:{$col2}1")->applyFromArray([
-                'font' => ['bold' => true],
-                'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER],
-                'borders' => ['allBorders' => ['borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN]]
-            ]);
-            
-            // Styling Row 2
-            $bgColor = $colors[$idx % count($colors)];
-            $sheet->getStyle("{$col1}2:{$col2}2")->applyFromArray([
-                'font' => ['bold' => true],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 
-                    'startColor' => ['argb' => $bgColor]
-                ],
-                'borders' => ['allBorders' => ['borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN]]
-            ]);
-
-            $sheet->getColumnDimension($col1)->setWidth(5);
-            $sheet->getColumnDimension($col2)->setWidth(60);
-            
-            // Add spacer column if not last
-            if ($idx < count($elementNames) - 1) {
-                $colSpacer = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex + 2); // C
-                $sheet->getColumnDimension($colSpacer)->setWidth(3);
-                $colIndex += 3;
-            } else {
-                $colIndex += 2;
-            }
-        }
-        
-        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $filename = 'Template_Tujuan_Pembelajaran_' . str_replace(' ', '_', $tema->nama) . '.xlsx';
-        
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'. $filename .'"');
-        header('Cache-Control: max-age=0');
-        
-        $writer->save('php://output');
-        exit;
-    }
-
-    public function importTujuan(Request $request, $id)
-    {
-        $request->validate([
-            'file' => 'required|file|mimes:xlsx,xls,csv|max:2048'
-        ]);
-
-        $tema = TemaPembelajaran::findOrFail($id);
-        
-        $file = $request->file('file');
-        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getPathname());
-        $worksheet = $spreadsheet->getActiveSheet();
-        $rows = $worksheet->toArray();
-        
-        if (count($rows) < 2) {
-            return back()->with('error', 'File template kosong atau format tidak sesuai.');
-        }
-
-        // Row 1 berisi Elemen Pembelajaran
-        $headerRow = $rows[0];
-        $elementCols = [];
-        
-        foreach ($headerRow as $colIndex => $cellValue) {
-            $namaElemen = trim($cellValue ?? '');
-            if (!empty($namaElemen)) {
-                $elemen = ElemenPembelajaran::whereRaw('LOWER(nama) = ?', [strtolower($namaElemen)])->first();
-                if (!$elemen) {
-                    $elemen = ElemenPembelajaran::create(['nama' => $namaElemen]);
-                }
-                // Tujuan Pembelajaran ada di kolom sebelah kanannya (colIndex + 1)
-                $elementCols[] = [
-                    'elemen_id' => $elemen->id,
-                    'desc_col' => $colIndex + 1
-                ];
-            }
-        }
-
-        if (empty($elementCols)) {
-            return back()->with('error', 'Tidak ditemukan header elemen pembelajaran pada baris pertama.');
-        }
-
-        // Row 2 adalah "No" dan "Tujuan Pembelajaran"
-        // Data mulai dari Row 3 (index 2)
-        $count = 0;
-        for ($i = 2; $i < count($rows); $i++) {
-            $row = $rows[$i];
-            
-            foreach ($elementCols as $elCol) {
-                // Pastikan kolom deskripsi ada di row ini
-                if (!isset($row[$elCol['desc_col']])) {
-                    continue;
-                }
-
-                $deskripsi = trim($row[$elCol['desc_col']]);
-                
-                if (!empty($deskripsi)) {
-                    TujuanPembelajaran::create([
-                        'tema_pembelajaran_id' => $tema->id,
-                        'elemen_id' => $elCol['elemen_id'],
-                        'deskripsi' => $deskripsi,
-                        'kelas_id' => null,
-                    ]);
-                    $count++;
-                }
-            }
-        }
-        
-        return back()->with('success', $count . ' Tujuan Pembelajaran berhasil diimpor dari Excel.');
-    }
-
-    public function templateNarasi($id)
-    {
-        $tema = TemaPembelajaran::findOrFail($id);
-        
         $tujuans = TujuanPembelajaran::where('tema_pembelajaran_id', $tema->id)
             ->with(['elemen', 'narasis'])
             ->get();
@@ -328,8 +183,8 @@ class TemaPembelajaranController extends Controller
         
         // Set Header
         $headers = [
-            'ID',
-            'Elemen',
+            'ID (Kosongkan jika tambah baru)',
+            'Elemen Pembelajaran',
             'Tujuan Pembelajaran',
             'BB (Skala 1)',
             'MB (Skala 2)',
@@ -371,8 +226,8 @@ class TemaPembelajaranController extends Controller
         }
         
         // Adjust column widths
-        $sheet->getColumnDimension('A')->setWidth(8);
-        $sheet->getColumnDimension('B')->setWidth(25);
+        $sheet->getColumnDimension('A')->setWidth(25);
+        $sheet->getColumnDimension('B')->setWidth(30);
         $sheet->getColumnDimension('C')->setWidth(50);
         $sheet->getColumnDimension('D')->setWidth(40);
         $sheet->getColumnDimension('E')->setWidth(40);
@@ -381,7 +236,7 @@ class TemaPembelajaranController extends Controller
         $sheet->getColumnDimension('H')->setWidth(40);
         
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $filename = 'Template_Narasi_Penilaian_' . str_replace(' ', '_', $tema->nama) . '.xlsx';
+        $filename = 'Template_Tujuan_Narasi_' . str_replace(' ', '_', $tema->nama) . '.xlsx';
         
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'. $filename .'"');
@@ -391,7 +246,7 @@ class TemaPembelajaranController extends Controller
         exit;
     }
 
-    public function importNarasi(Request $request, $id)
+    public function importTujuan(Request $request, $id)
     {
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:2048'
@@ -408,44 +263,65 @@ class TemaPembelajaranController extends Controller
             return back()->with('error', 'File template kosong atau format tidak sesuai.');
         }
 
-        $count = 0;
-        // Data starts from index 1 (Row 2)
+        $countTujuan = 0;
+        
         for ($i = 1; $i < count($rows); $i++) {
             $row = $rows[$i];
             $tujuanId = trim($row[0] ?? '');
+            $namaElemen = trim($row[1] ?? '');
+            $deskripsi = trim($row[2] ?? '');
             
-            if (empty($tujuanId)) {
+            // If ID and deskripsi are empty, skip
+            if (empty($tujuanId) && empty($deskripsi)) {
                 continue;
             }
+
+            $tujuan = null;
             
-            // Verify that this Tujuan Pembelajaran exists and belongs to this Tema/Curriculum
-            $tujuan = TujuanPembelajaran::where('id', $tujuanId)
-                ->where('tema_pembelajaran_id', $tema->id)
-                ->first();
+            if (!empty($tujuanId)) {
+                $tujuan = TujuanPembelajaran::where('id', $tujuanId)
+                    ->where('tema_pembelajaran_id', $tema->id)
+                    ->first();
+                    
+                if ($tujuan && !empty($deskripsi)) {
+                    // Update deskripsi
+                    $tujuan->update(['deskripsi' => $deskripsi]);
+                }
+            } else if (!empty($deskripsi) && !empty($namaElemen)) {
+                // Create new
+                $elemen = ElemenPembelajaran::whereRaw('LOWER(nama) = ?', [strtolower($namaElemen)])->first();
+                if (!$elemen) {
+                    $elemen = ElemenPembelajaran::create(['nama' => $namaElemen]);
+                }
                 
-            if (!$tujuan) {
-                continue;
+                $tujuan = TujuanPembelajaran::create([
+                    'tema_pembelajaran_id' => $tema->id,
+                    'elemen_id' => $elemen->id,
+                    'deskripsi' => $deskripsi,
+                    'kelas_id' => null,
+                ]);
+                $countTujuan++;
             }
             
-            // Map the scales (BB, MB, BSH, BSB, Menonjol) which are columns 4 to 8 (index 3 to 7)
-            for ($scale = 1; $scale <= 5; $scale++) {
-                $colIndex = $scale + 2; // index 3 corresponds to scale 1 (BB)
-                $narasiText = trim($row[$colIndex] ?? '');
-                
-                if (!empty($narasiText)) {
-                    \App\Models\NarasiPenilaian::updateOrCreate([
-                        'tujuan_pembelajaran_id' => $tujuan->id,
-                        'nilai' => $scale,
-                    ], [
-                        'narasi' => $narasiText
-                    ]);
+            if ($tujuan) {
+                // Process narratives
+                for ($scale = 1; $scale <= 5; $scale++) {
+                    $colIndex = $scale + 2; // index 3 corresponds to scale 1 (BB)
+                    $narasiText = trim($row[$colIndex] ?? '');
+                    
+                    if (!empty($narasiText)) {
+                        \App\Models\NarasiPenilaian::updateOrCreate([
+                            'tujuan_pembelajaran_id' => $tujuan->id,
+                            'nilai' => $scale,
+                        ], [
+                            'narasi' => $narasiText
+                        ]);
+                    }
                 }
             }
-            $count++;
         }
         
-        return back()->with('success', 'Berhasil memperbarui template narasi penilaian untuk ' . $count . ' Tujuan Pembelajaran.');
+        return back()->with('success', 'Berhasil memperbarui data Tujuan & Narasi Pembelajaran.');
     }
-}
 
-
+    }

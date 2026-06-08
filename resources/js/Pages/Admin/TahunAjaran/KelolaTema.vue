@@ -2,11 +2,12 @@
 import { ref } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
-import { ArrowLeftIcon, PlusIcon, PencilIcon, TrashIcon, ArrowDownTrayIcon, DocumentPlusIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { PlusIcon, PencilIcon, TrashIcon, ArrowDownTrayIcon, DocumentPlusIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import InputTeks from '@/Components/InputTeks.vue';
 import LabelInput from '@/Components/LabelInput.vue';
 import PesanErrorInput from '@/Components/PesanErrorInput.vue';
-import ThemeEditModalDasar from './Partials/ThemeEditModalDasar.vue';
+import ThemeEditModalDasar from './Components/ThemeEditModalDasar.vue';
 import DialogKonfirmasi from '@/Components/DialogKonfirmasi.vue';
 import ModalDasar from '@/Components/ModalDasar.vue';
 
@@ -75,19 +76,15 @@ const confirmDelete = () => {
 
     <LayoutAdmin>
         <template #title>
-            Manajemen Tema
+            Tema Pembelajaran
         </template>
 
-        <div class="mb-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <Link :href="route('admin.tahun-ajaran.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-5 h-5" />
-                </Link>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-800">Tema Pembelajaran</h1>
-                </div>
-            </div>
+        <Breadcrumb :items="[
+            { label: 'Tahun Ajaran', href: route('admin.tahun-ajaran.index') },
+            { label: 'Tema Pembelajaran – ' + year.nama }
+        ]" />
 
+        <div class="flex justify-end mb-4">
             <button @click="isAddModalDasarOpen = true" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl transition-all flex items-center gap-2 text-xs uppercase tracking-widest shadow-lg shadow-emerald-50">
                 <PlusIcon class="w-4 h-4" />
                 Tambah Tema

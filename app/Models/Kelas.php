@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Kelas extends Model
 {
     protected $table = 'kelas';
-    protected $fillable = ['nama', 'tahun_ajaran_id', 'guru_id', 'guru_pendamping_id'];
+    protected $fillable = ['nama', 'semester', 'fase', 'tahun_ajaran_id', 'guru_id', 'guru_pendamping_id'];
 
     public function tahun_ajaran()
     {
@@ -29,4 +29,3 @@ class Kelas extends Model
         return $this->belongsToMany(Siswa::class, 'kelas_siswa', 'kelas_id', 'siswa_id');
     }
 }
-

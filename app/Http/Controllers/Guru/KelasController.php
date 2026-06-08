@@ -13,13 +13,15 @@ class KelasController extends Controller
     {
         $user = Auth::user();
 
-        // Guru melihat kelas di mana dia menjadi guru utama atau pendamping
-        $kelas = Kelas::with(['tahun_ajaran', 'siswas'])
+        $activeYear = \App\Models\TahunAjaran::where('is_active', true)->first();
+        
+        $kelas = $activeYear ? Kelas::with(['tahun_ajaran', 'siswas.wali_murid'])
             ->where(function ($q) use ($user) {
                 $q->where('guru_id', $user->id)
                   ->orWhere('guru_pendamping_id', $user->id);
             })
-            ->get();
+            ->where('tahun_ajaran_id', $activeYear->id)
+            ->get() : collect();
 
         return Inertia::render('Guru/Kelas/Index', [
             'kelas' => $kelas,
@@ -30,7 +32,7 @@ class KelasController extends Controller
     {
         $user = Auth::user();
 
-        $kelas = Kelas::with(['tahun_ajaran', 'siswas', 'guru', 'guru_pendamping'])
+        $kelas = Kelas::with(['tahun_ajaran', 'siswas.wali_murid', 'guru', 'guru_pendamping'])
             ->where(function ($q) use ($user) {
                 $q->where('guru_id', $user->id)
                   ->orWhere('guru_pendamping_id', $user->id);

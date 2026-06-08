@@ -194,7 +194,7 @@ class TimelineController extends Controller
             'tipe'     => 'required|in:sekolah,kelas',
             'kelas_id' => 'nullable|required_if:tipe,kelas|exists:kelas,id',
             'media'    => 'nullable|array|max:10',
-            'media.*'  => 'file|mimes:jpg,jpeg,png,gif,webp,mp4,mov,avi|max:20480',
+            'media.*'  => 'file|mimes:jpg,jpeg,png,gif,webp,mp4,mov,avi|max:51200',
         ];
 
         if ($isUpdate) {

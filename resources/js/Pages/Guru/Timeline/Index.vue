@@ -8,15 +8,11 @@ import ModalKonfirmasiHapus from '@/Components/ModalKonfirmasiHapus.vue';
 import MediaLightbox from '@/Components/MediaLightbox.vue';
 import { NewspaperIcon, PlayCircleIcon } from '@heroicons/vue/24/outline';
 
-// Import Shared Timeline Components
 import FilterTimeline from '@/Components/Timeline/FilterTimeline.vue';
 import TimelineCard from '@/Components/Timeline/TimelineCard.vue';
 import FormTimeline from '@/Components/Timeline/FormTimeline.vue';
 import DetailTimeline from '@/Components/Timeline/DetailTimeline.vue';
 
-/**
- * Props & Auth
- */
 const props = defineProps({ 
     posts: Object, 
     kelasList: Array,
@@ -26,9 +22,7 @@ const props = defineProps({
 const page = usePage();
 const authId = ref(page.props.auth?.user?.id);
 
-/**
- * Filter Logic
- */
+
 const search = ref(props.filters.search || '');
 const filterTipe = ref(props.filters.tipe || '');
 
@@ -103,9 +97,7 @@ const submitForm = () => {
     router.post(url, formData, { forceFormData: true, preserveScroll: true, onSuccess: () => closeForm() });
 };
 
-/**
- * Detail & Comment Logic
- */
+
 const detailPost = ref(null);
 const showDetail = ref(false);
 const commentForm = useForm({ komentar: '' });
@@ -220,7 +212,6 @@ const openLightbox = ({ media, index }) => {
             </template>
         </div>
 
-        <!-- Form Modal -->
         <FormTimeline 
             :show="isFormOpen"
             :is-editing="!!editingPost"
@@ -233,6 +224,7 @@ const openLightbox = ({ media, index }) => {
                 <div>
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Dokumentasi (Foto/Video)</label>
                     <input type="file" @change="onFileChange" multiple accept="image/*,video/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+                    <p class="text-[10px] text-slate-400 mt-1">Mendukung format gambar (JPG/PNG) dan video (MP4/MOV/AVI) maksimal 50MB.</p>
                     <div v-if="mediaPreview.length" class="flex flex-wrap gap-2 mt-3">
                         <div v-for="(m, i) in mediaPreview" :key="i" class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group">
                             <img v-if="m.tipe === 'image'" :src="m.url" class="w-full h-full object-cover" />
@@ -244,7 +236,6 @@ const openLightbox = ({ media, index }) => {
             </template>
         </FormTimeline>
 
-        <!-- Detail Modal -->
         <DetailTimeline 
             :show="showDetail"
             :post="detailPost"

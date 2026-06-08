@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Tabel raport menyimpan rekap akhir semester per siswa per kelas per tahun ajaran.
-     * Data diisi otomatis dari summary penilaian bulanan, tapi bisa diedit manual oleh guru/admin.
-     */
+
     public function up(): void
     {
         Schema::create('raport', function (Blueprint $table) {
@@ -19,26 +16,20 @@ return new class extends Migration
             $table->foreignId('tahun_ajaran_id')->nullable()->constrained('tahun_ajaran')->nullOnDelete();
             $table->foreignId('guru_id')->nullable()->constrained('users')->nullOnDelete();
 
-            // Rekap penilaian semester: {elemenNama: {tujuanDeskripsi: nilai}}
-            $table->json('data_nilai')->nullable();
-
-            // Narasi yang ditampilkan per tujuan (bisa diedit manual): {tujuanId: "narasi teks"}
-            $table->json('narasi_per_tujuan')->nullable();
-
-            // Catatan umum guru untuk raport
+            // --- Data Akademik ---
+            $table->json('data_nilai')->nullable();              
+            $table->json('narasi_per_tujuan')->nullable();       
             $table->text('catatan_guru')->nullable();
+            $table->json('fotos')->nullable();                   
 
-            // Rekap presensi semester
+            // --- Rekap Presensi Semester ---
             $table->integer('total_hadir')->default(0);
             $table->integer('total_sakit')->default(0);
             $table->integer('total_izin')->default(0);
             $table->integer('total_alpha')->default(0);
 
-            // Status: draft / final / published
+            // --- Status Penerbitan ---
             $table->enum('status', ['draft', 'final', 'published'])->default('draft');
-
-            // Foto dokumentasi raport (array path)
-            $table->json('fotos')->nullable();
 
             $table->timestamps();
 

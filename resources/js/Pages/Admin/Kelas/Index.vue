@@ -4,9 +4,9 @@ import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { debounce } from 'lodash';
 import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/vue/24/outline';
-import TabelKelas from './Partials/TabelKelas.vue';
-import ModalFormKelas from './Partials/ModalFormKelas.vue';
-import ModalDaftarSiswa from './Partials/ModalDaftarSiswa.vue';
+import TabelKelas from './Components/TabelKelas.vue';
+import ModalFormKelas from './Components/ModalFormKelas.vue';
+import ModalDaftarSiswa from './Components/ModalDaftarSiswa.vue';
 import DialogKonfirmasi from '@/Components/DialogKonfirmasi.vue';
 
 const props = defineProps({

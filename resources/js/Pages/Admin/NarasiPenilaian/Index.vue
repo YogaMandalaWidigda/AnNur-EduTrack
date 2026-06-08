@@ -1,7 +1,8 @@
 <script setup>
 import LayoutAdmin from '@/Layouts/LayoutAdmin.vue';
-import { Head, useForm, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { ref } from 'vue';
 import { PencilSquareIcon, TrashIcon, PlusIcon, CheckIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
@@ -87,7 +88,10 @@ const getNarasi = (tujuanItem, nilai) => {
     <LayoutAdmin>
         <template #title>Narasi Penilaian</template>
 
-        <!-- Header Info -->
+        <Breadcrumb :items="[
+            { label: 'Tahun Ajaran', href: route('admin.tahun-ajaran.index') },
+            { label: 'Narasi Penilaian' }
+        ]" />
         <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-lg font-bold text-slate-800">Template Narasi Penilaian</h1>

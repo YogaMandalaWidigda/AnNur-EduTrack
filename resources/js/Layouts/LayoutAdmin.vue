@@ -3,6 +3,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
 import Notifikasi from '@/Components/Notifikasi.vue'
 import { ChartPieIcon, UserGroupIcon, BuildingLibraryIcon, AcademicCapIcon, CalendarIcon, ArchiveBoxIcon, RectangleStackIcon, UserIcon, ArrowRightOnRectangleIcon, ChevronUpIcon, DocumentTextIcon } from '@heroicons/vue/24/outline'
+import { UserCircleIcon } from '@heroicons/vue/24/solid'
 
 const page = usePage()
 
@@ -67,10 +68,10 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                <img src="/images/logo_tk.png" alt="Logo TK AN NUR" class="w-10 h-10 object-contain drop-shadow-sm">
                <div class="flex flex-col">
                    <h1 class="font-extrabold text-green-800 text-[0.95rem] leading-tight flex items-center gap-1">
-                        SIAKAD
+                        AN NUR EDUTRACT
                    </h1>
                    <p class="text-[0.55rem] text-gray-400 font-medium tracking-wide mt-0.5 leading-tight">
-                        TK ISLAM AN NUR BUNGUR
+                        PENILAIAN & MONITORING SISWA
                    </p>
                </div>
             </Link>
@@ -82,8 +83,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current(dashboardRouteName)
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <ChartPieIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current(dashboardRouteName) ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Beranda
                 </Link>
@@ -93,8 +93,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.pengguna.*')
                         ? 'bg-emerald-500 text-white '
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <UserGroupIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.pengguna.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Manajemen Pengguna
                 </Link>
@@ -103,8 +102,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.kelas.*')
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <BuildingLibraryIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.kelas.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Manajemen Kelas
                 </Link>
@@ -114,8 +112,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.siswa.*')
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <AcademicCapIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.siswa.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Manajemen Siswa
                 </Link>
@@ -124,8 +121,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.tahun-ajaran.index')
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'" >
                     <CalendarIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.tahun-ajaran.index') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Tahun Ajaran
                 </Link>
@@ -134,8 +130,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.arsip.*')
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <ArchiveBoxIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.arsip.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Arsip Data
                 </Link>
@@ -144,8 +139,7 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
                     class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('admin.timeline.*')
                         ? 'bg-emerald-500 text-white'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <RectangleStackIcon class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('admin.timeline.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" />
                     Timeline
                 </Link>
@@ -156,7 +150,8 @@ const isAkademikOpen = ref(route().current('admin.tahun-ajaran.*') || route().cu
         <div class="mt-auto p-4 flex-shrink-0 relative user-profile-dropdown">
             <button @click="showDropdown = !showDropdown" class="w-full flex items-center gap-3 p-2 hover:bg-gray-50 rounded-xl transition-colors text-left focus:outline-none">
                 <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-200">
-                    <img :src="$page.props.auth?.user?.profile_photo_url" alt="Avatar" class="w-full h-full object-cover">
+                    <img v-if="$page.props.auth?.user?.profile_photo_url" :src="$page.props.auth?.user?.profile_photo_url" alt="Avatar" class="w-full h-full object-cover">
+                    <UserCircleIcon v-else class="w-full h-full text-gray-400 bg-white" />
                 </div>
                 <div class="flex flex-col overflow-hidden flex-1">
                     <span class="font-bold text-sm text-gray-800 truncate">{{ $page.props.auth?.user?.name || 'Memuat...' }}</span>

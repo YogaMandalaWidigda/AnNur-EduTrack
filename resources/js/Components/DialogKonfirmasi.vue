@@ -1,5 +1,5 @@
 <script setup>
-import { watch } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = defineProps({
     show:       { type: Boolean, default: false },
@@ -13,13 +13,20 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'confirm']);
 
+const dialog = ref();
 watch(() => props.show, (v) => {
-    document.body.style.overflow = v ? 'hidden' : '';
+    if (v) {
+        document.body.style.overflow = 'hidden';
+        dialog.value?.showModal();
+    } else {
+        document.body.style.overflow = '';
+        setTimeout(() => dialog.value?.close(), 250);
+    }
 });
 </script>
 
 <template>
-    <Teleport to="body">
+    <dialog class="z-[60] m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent" ref="dialog">
         <!-- Backdrop -->
         <Transition
             enter-active-class="ease-out duration-200"
@@ -75,6 +82,5 @@ watch(() => props.show, (v) => {
                 </Transition>
             </div>
         </Transition>
-    </Teleport>
+    </dialog>
 </template>
-

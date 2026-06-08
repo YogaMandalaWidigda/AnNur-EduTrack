@@ -2,6 +2,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Link, usePage, router } from '@inertiajs/vue3'
 import Notifikasi from '@/Components/Notifikasi.vue'
+import { UserCircleIcon } from '@heroicons/vue/24/solid'
 
 const page = usePage()
 
@@ -35,7 +36,6 @@ const toggleSidebar = () => {
     isSidebarOpen.value = !isSidebarOpen.value
 }
 
-// Tutup sidebar saat navigasi di mobile
 router.on('navigate', () => {
     isSidebarOpen.value = false
 })
@@ -48,8 +48,6 @@ const logout = () => {
 <template>
 <div class="h-screen bg-white flex overflow-hidden font-sans relative">
     <Notifikasi />
-
-    <!-- Overlay Sidebar Mobile -->
     <div 
         v-if="isSidebarOpen" 
         @click="isSidebarOpen = false"
@@ -61,15 +59,15 @@ const logout = () => {
         :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
     >
 
-        <div class="p-6 pt-8 pb-6">
+           <div class="p-6 pt-8 pb-6">
             <Link :href="route(dashboardRouteName)" class="flex items-center gap-3">
                <img src="/images/logo_tk.png" alt="Logo TK AN NUR" class="w-10 h-10 object-contain drop-shadow-sm">
                <div class="flex flex-col">
-                   <h1 class="font-extrabold text-gray-800 text-[0.95rem] leading-tight flex items-center gap-1">
-                        TK Islam <span class="text-amber-500">An Nur</span>
+                   <h1 class="font-extrabold text-green-800 text-[0.95rem] leading-tight flex items-center gap-1">
+                        AN NUR EDUTRACT
                    </h1>
                    <p class="text-[0.55rem] text-gray-400 font-medium tracking-wide mt-0.5 leading-tight">
-                        Sistem Informasi Penilaian Anak Usia Dini
+                        PENILAIAN & MONITORING SISWA
                    </p>
                </div>
             </Link>
@@ -79,11 +77,10 @@ const logout = () => {
             
                 <Link
                     :href="route(dashboardRouteName)"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current(dashboardRouteName)
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current(dashboardRouteName) ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
@@ -93,66 +90,60 @@ const logout = () => {
 
                 <Link
                     :href="route('guru.kelas.index')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.kelas.*')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                         ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.kelas.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     Kelas Saya
                 </Link>
 
                 <Link
                     :href="route('guru.presensi.index')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.presensi.index')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.presensi.index') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                     Presensi Siswa
                 </Link>
 
                 <Link
                     :href="route('guru.penilaian.index')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.penilaian.*')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.penilaian.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Input Penilaian
                 </Link>
 
                 <Link
                     :href="route('guru.raport.index')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.raport.*')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.raport.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     Raport Siswa
                 </Link>
 
                 <Link
                     :href="route('guru.presensi.rekap')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.presensi.rekap')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.presensi.rekap') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                     Rekap Kehadiran
                 </Link>
 
                 <Link
                     :href="route('guru.timeline.index')"
-                    class="mb-2 relative flex items-center px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-300 group w-full mb-1"
+                   class="relative flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-300 group w-full mb-1"
                     :class="route().current('guru.timeline.*')
-                        ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
-                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'"
-                >
+                        ? 'bg-emerald-500 text-white'
+                        : 'text-gray-500 hover:bg-emerald-50 hover:text-emerald-700'">
                     <svg class="w-5 h-5 mr-3 shrink-0 transition-colors duration-300" :class="route().current('guru.timeline.*') ? 'text-white' : 'text-gray-400 group-hover:text-emerald-600'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
                     Timeline
                 </Link>
@@ -162,7 +153,8 @@ const logout = () => {
         <div class="mt-auto p-4 flex-shrink-0 relative user-profile-dropdown">
             <button @click="showDropdown = !showDropdown" class="w-full flex items-center gap-3 p-2 hover:bg-gray-50 rounded-xl transition-colors text-left focus:outline-none">
                 <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-gray-200">
-                    <img :src="$page.props.auth?.user?.profile_photo_url" alt="Avatar" class="w-full h-full object-cover">
+                    <img v-if="$page.props.auth?.user?.profile_photo_url" :src="$page.props.auth?.user?.profile_photo_url" alt="Avatar" class="w-full h-full object-cover">
+                    <UserCircleIcon v-else class="w-full h-full text-gray-400 bg-white" />
                 </div>
                 <div class="flex flex-col overflow-hidden flex-1">
                     <span class="font-bold text-sm text-gray-800 truncate">{{ $page.props.auth?.user?.name || 'Memuat...' }}</span>

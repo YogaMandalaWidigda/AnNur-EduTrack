@@ -1,4 +1,5 @@
 <script setup>
+import { UserCircleIcon } from '@heroicons/vue/24/solid';
 const props = defineProps({
     post: Object,
     authId: [Number, String], // Optional: to show edit/delete buttons only for owner
@@ -22,10 +23,15 @@ const getUserAvatarUrl = (user) => user?.profile_photo_url || (user?.profile_pho
             <div class="flex items-start justify-between">
                 <div class="flex items-center gap-3">
                     <img
+                        v-if="getUserAvatarUrl(post.user)"
                         :src="getUserAvatarUrl(post.user)"
                         :alt="post.user?.name || 'Pengguna'"
                         class="w-11 h-11 rounded-full object-cover shrink-0 ring-4 ring-emerald-50 border border-emerald-100 bg-emerald-100"
                     >
+                    <UserCircleIcon
+                        v-else
+                        class="w-11 h-11 rounded-full text-slate-300 bg-white ring-4 ring-emerald-50 border border-emerald-100 shrink-0"
+                    />
                     <div>
                         <p class="font-bold text-slate-900 text-sm leading-tight">{{ post.user?.name || 'Admin' }}</p>
                         <p class="text-[10px] text-slate-400 font-medium mt-0.5">{{ formatDate(post.created_at) }}</p>

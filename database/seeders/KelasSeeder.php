@@ -11,9 +11,9 @@ class KelasSeeder extends Seeder
 {
     public function run(): void
     {
-        $taActive = TahunAjaran::where('is_active', true)->first();
+        $tahunAjarans = TahunAjaran::all();
 
-        if ($taActive) {
+        if ($tahunAjarans->isNotEmpty()) {
             $gurus = User::role('guru')->get();
             
             $kelasData = [
@@ -24,21 +24,25 @@ class KelasSeeder extends Seeder
                 ['nama' => 'B2', 'guru_idx' => 8, 'pendamping_idx' => 9],
             ];
 
-            foreach ($kelasData as $data) {
-                $guru = $gurus[$data['guru_idx']] ?? null;
-                $pendamping = $gurus[$data['pendamping_idx']] ?? null;
+            foreach ($tahunAjarans as $ta) {
+                foreach ($kelasData as $data) {
+                    $guru = $gurus[$data['guru_idx']] ?? null;
+                    $pendamping = $gurus[$data['pendamping_idx']] ?? null;
 
-                if ($guru) {
-                    Kelas::updateOrCreate(
-                        [
-                            'nama' => $data['nama'], 
-                            'tahun_ajaran_id' => $taActive->id
-                        ],
-                        [
-                            'guru_id' => $guru->id,
-                            'guru_pendamping_id' => $pendamping ? $pendamping->id : null,
-                        ]
-                    );
+                    if ($guru) {
+                        Kelas::updateOrCreate(
+                            [
+                                'nama' => $data['nama'], 
+                                'tahun_ajaran_id' => $ta->id
+                            ],
+                            [
+                                'semester' => 1,
+                                'fase' => 'Fase Fondasi',
+                                'guru_id' => $guru->id,
+                                'guru_pendamping_id' => $pendamping ? $pendamping->id : null,
+                            ]
+                        );
+                    }
                 }
             }
         }

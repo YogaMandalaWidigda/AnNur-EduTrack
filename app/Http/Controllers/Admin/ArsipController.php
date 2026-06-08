@@ -63,15 +63,25 @@ class ArsipController extends Controller
             }
         }])->findOrFail($kelasId);
         
-        $penilaian = Penilaian::where('kelas_id', $kelasId)
+        $penilaian = \App\Models\Penilaian::where('kelas_id', $kelasId)
             ->where('tahun_ajaran_id', $yearId)
             ->get()
             ->keyBy('siswa_id');
+
+        $raports = \App\Models\Raport::where('kelas_id', $kelasId)
+            ->where('tahun_ajaran_id', $yearId)
+            ->get()
+            ->keyBy('siswa_id');
+            
+        $curriculum = app(\App\Services\CurriculumService::class)->build($kelasId, $yearId);
 
         return Inertia::render('Admin/Arsip/KelasDetail', [
             'year' => $year,
             'kelas' => $kelas,
             'penilaian' => $penilaian,
+            'raports' => $raports,
+            'curriculumItems' => $curriculum['flat'],
+            'curriculumSections' => $curriculum['sections'],
             'filters' => $request->only(['search'])
         ]);
     }

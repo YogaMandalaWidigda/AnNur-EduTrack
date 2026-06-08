@@ -10,6 +10,7 @@ use App\Models\Presensi;
 use App\Models\TahunAjaran;
 use App\Models\TujuanPembelajaran;
 use App\Models\NarasiPenilaian;
+use App\Services\CurriculumService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -40,6 +41,7 @@ class RaportController extends Controller
 
         $siswas = collect();
         $raportData = collect();
+        $semesterPenilaianData = [];
         $kelas = null;
 
         if ($kelasId) {
@@ -48,18 +50,26 @@ class RaportController extends Controller
             $raportData = Raport::where('kelas_id', $kelasId)
                 ->where('tahun_ajaran_id', $selectedYear?->id)
                 ->get()->keyBy('siswa_id');
+
+            // Cek apakah tiap siswa sudah punya penilaian semester
+            $semesterPenilaianData = Penilaian::where('kelas_id', $kelasId)
+                ->where('tahun_ajaran_id', $selectedYear?->id)
+                ->where('jenis', 'Semester')
+                ->pluck('id', 'siswa_id')
+                ->toArray();
         }
 
         return Inertia::render('Guru/Raport/Index', [
-            'kelasList'   => $kelasList,
-            'kelas'       => $kelas,
-            'kelasId'     => (int) $kelasId,
-            'tahunAjaran' => $selectedYear,
-            'activeYear'  => $activeYear,
-            'years'       => $years,
-            'siswas'      => $siswas,
-            'raportData'  => $raportData,
-            'filters'     => $request->only(['kelas_id', 'tahun_ajaran_id']),
+            'kelasList'             => $kelasList,
+            'kelas'                 => $kelas,
+            'kelasId'               => (int) $kelasId,
+            'tahunAjaran'           => $selectedYear,
+            'activeYear'            => $activeYear,
+            'years'                 => $years,
+            'siswas'                => $siswas,
+            'raportData'            => $raportData,
+            'semesterPenilaianData' => $semesterPenilaianData,
+            'filters'               => $request->only(['kelas_id', 'tahun_ajaran_id']),
         ]);
     }
 
@@ -89,17 +99,10 @@ class RaportController extends Controller
             'tahun_ajaran_id' => $tahunAjaranId,
         ]);
 
-        // Ambil tujuan pembelajaran beserta narasi-nya
-        $tujuanList = TujuanPembelajaran::where(function($q) use ($kelasId) {
-            $q->where('kelas_id', $kelasId)->orWhereNull('kelas_id');
-        })->with(['elemen', 'narasis'])->get();
-
-        $curriculumItems = $tujuanList->groupBy(fn($t) => $t->elemen->nama ?? 'Umum')
-            ->map(fn($g) => $g->map(fn($t) => [
-                'id'      => $t->id,
-                'tujuan'  => $t->deskripsi,
-                'narasis' => $t->narasis->keyBy('nilai')->map(fn($n) => $n->narasi),
-            ])->values());
+        $curriculum = app(CurriculumService::class)->build($kelasId, $tahunAjaranId);
+        $tujuanList = $curriculum['tujuanList'];
+        $curriculumItems = $curriculum['flat'];
+        $curriculumSections = $curriculum['sections'];
 
         // Jika raport belum ada atau belum ada data nilai, generate dari penilaian semester
         $semesterPenilaian = Penilaian::where('siswa_id', $siswaId)
@@ -107,6 +110,13 @@ class RaportController extends Controller
             ->where('tahun_ajaran_id', $tahunAjaranId)
             ->where('jenis', 'Semester')
             ->first();
+
+        // VALIDASI: Raport hanya bisa diakses/dibuat jika nilai semester sudah ada
+        if (!$raport->exists && !$semesterPenilaian) {
+            return redirect()
+                ->route('guru.raport.index', ['kelas_id' => $kelasId, 'tahun_ajaran_id' => $tahunAjaranId])
+                ->with('error', 'Raport belum dapat dibuat karena Penilaian Semester belum diisi.');
+        }
 
         if (!$raport->exists || empty($raport->data_nilai)) {
             $raport->data_nilai = $semesterPenilaian?->data_nilai ?? [];
@@ -118,6 +128,8 @@ class RaportController extends Controller
                 ? $narasiSemester
                 : $this->generateNarasiPerTujuan($raport->data_nilai ?? [], $tujuanList);
         }
+
+            $raport->curriculum_sections = $curriculumSections;
 
         // Rekap presensi semester
         $presensiRekap = Presensi::where('siswa_id', $siswaId)
@@ -155,6 +167,7 @@ class RaportController extends Controller
             'raportDraft'       => $raport,
             'semesterPenilaian' => $semesterPenilaian,
             'curriculumItems'   => $curriculumItems,
+            'curriculumSections'=> $curriculumSections,
             'penilaianBulanan'  => $penilaianBulanan,
             'penilaianMingguan' => $penilaianMingguan,
             'presensiRekap'     => [

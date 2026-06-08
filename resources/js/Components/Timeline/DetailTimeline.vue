@@ -1,5 +1,6 @@
 <script setup>
 import ModalDasar from '@/Components/ModalDasar.vue';
+import { UserCircleIcon } from '@heroicons/vue/24/solid';
 
 const props = defineProps({
     show: Boolean,
@@ -22,9 +23,9 @@ const getUserAvatarUrl = (user) => user?.profile_photo_url || (user?.profile_pho
         <div v-if="post" class="p-8">
             <div class="flex justify-between items-start gap-5 mb-6">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-12 h-12 rounded-full bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold text-sm shrink-0">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 overflow-hidden flex items-center justify-center text-emerald-700 font-bold text-sm shrink-0 border border-emerald-200">
                         <img v-if="getUserAvatarUrl(post.user)" :src="getUserAvatarUrl(post.user)" class="w-full h-full object-cover" />
-                        <span v-else>{{ post.user?.name?.charAt(0) || 'A' }}</span>
+                        <UserCircleIcon v-else class="w-12 h-12 text-slate-400 bg-white" />
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-slate-900 leading-tight">{{ post.judul }}</h2>
@@ -69,9 +70,9 @@ const getUserAvatarUrl = (user) => user?.profile_photo_url || (user?.profile_pho
                         <div v-if="post.comments?.length" class="space-y-3">
                             <div v-for="c in post.comments" :key="c.id" class="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                                 <div class="flex items-start gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-blue-100 overflow-hidden text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+                                    <div class="w-9 h-9 rounded-full bg-blue-100 overflow-hidden text-blue-700 flex items-center justify-center text-xs font-bold shrink-0 border border-blue-200">
                                         <img v-if="getUserAvatarUrl(c.user)" :src="getUserAvatarUrl(c.user)" class="w-full h-full object-cover" />
-                                        <span v-else>{{ c.user?.name?.charAt(0) || '?' }}</span>
+                                        <UserCircleIcon v-else class="w-9 h-9 text-slate-400 bg-white" />
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-start justify-between gap-3">

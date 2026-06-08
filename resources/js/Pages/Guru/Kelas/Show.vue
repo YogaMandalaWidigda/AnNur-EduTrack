@@ -2,8 +2,9 @@
 import LayoutGuru from '@/Layouts/LayoutGuru.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-import ModalDetailSiswa from '@/Pages/Admin/Siswa/Partials/ModalDetailSiswa.vue';
+import Breadcrumb from '@/Components/Breadcrumb.vue';
+import { EyeIcon } from '@heroicons/vue/24/outline';
+import IdentityModal from '@/Components/IdentityModal.vue';
 
 const props = defineProps({
     kelas: Object,
@@ -21,45 +22,27 @@ const closeModalDasar = () => {
     isModalOpen.value = false;
     selectedSiswa.value = null;
 };
-
-const hitungUmur = (tglLahir) => {
-    if (!tglLahir) return '-';
-    const birth = new Date(tglLahir);
-    const now = new Date();
-    const tahun = now.getFullYear() - birth.getFullYear();
-    const bulan = now.getMonth() - birth.getMonth();
-    const totalBulan = tahun * 12 + bulan;
-    return `${Math.floor(totalBulan/12)} th ${totalBulan % 12} bln`;
-};
 </script>
 
 <template>
     <Head :title="'Kelas ' + kelas.nama" />
     <LayoutGuru>
-        <template #title>Data Siswa</template>
+        <template #title>Data Kelas</template>
 
-        <!-- Top Header Navigation -->
-        <div class="mb-6 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <Link :href="route('guru.kelas.index')" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <ArrowLeftIcon class="w-5 h-5" />
-                </Link>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-800">{{ kelas.nama }}</h1>
-                    <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest leading-none">Tahun Ajaran {{ kelas.tahun_ajaran?.nama }}</p>
-                </div>
-            </div>
+        <Breadcrumb :items="[
+            { label: 'Kelas Saya', href: route('guru.kelas.index') },
+            { label: 'Kelas ' + kelas.nama + ' – ' + (kelas.tahun_ajaran?.nama ?? '') }
+        ]" />
 
-            <div class="flex gap-3">
-                <Link :href="route('guru.presensi.index', { kelas_id: kelas.id })"
-                    class="bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-xl text-[10px] uppercase tracking-widest shadow-sm flex items-center gap-2">
-                    Lakukan Presensi
-                </Link>
-                <Link :href="route('guru.penilaian.index', { kelas_id: kelas.id })"
-                    class="bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-[10px] uppercase tracking-widest shadow-sm flex items-center gap-2">
-                    Input Nilai
-                </Link>
-            </div>
+        <div class="flex justify-end gap-3 mb-4">
+            <Link :href="route('guru.presensi.index', { kelas_id: kelas.id })"
+                class="bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-xl text-[10px] uppercase tracking-widest shadow-sm flex items-center gap-2">
+                Lakukan Presensi
+            </Link>
+            <Link :href="route('guru.penilaian.index', { kelas_id: kelas.id })"
+                class="bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-[10px] uppercase tracking-widest shadow-sm flex items-center gap-2">
+                Input Nilai
+            </Link>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -69,49 +52,68 @@ const hitungUmur = (tglLahir) => {
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="w-full text-sm text-left">
                     <thead>
-                        <tr class="bg-slate-50/50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                            <th class="px-8 py-4 w-16">No</th>
-                            <th class="px-8 py-4">Identitas Siswa</th>
-                            <th class="px-8 py-4">Nomor Induk</th>
-                            <th class="px-8 py-4">Gender</th>
-                            <th class="px-8 py-4">Keterangan Usia</th>
-                            <th class="px-8 py-4 text-right">Aksi</th>
+                        <tr class="bg-slate-50/50 border-b border-slate-100">
+                            <th class="px-4 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest w-10 text-center">No</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Nama Lengkap</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Nama Panggilan</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">JK</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Nomor Induk</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">NISN / NIS</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Kelas</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Tahun Ajaran</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Wali Murid</th>
+                            <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-widest text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
-                        <tr v-for="(siswa, idx) in kelas.siswas" :key="siswa.id" class="transition-colors">
-                            <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ idx + 1 }}</td>
-                            <td class="px-8 py-5">
-                                <div class="flex items-center gap-3">
-                                   <div>
-                                       <div class="font-bold text-slate-700 text-sm capitalize">{{ siswa.nama_lengkap }}</div>
-                                       <div v-if="siswa.nama_panggilan" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Panggilan: {{ siswa.nama_panggilan }}</div>
-                                   </div>
+                        <tr v-for="(siswa, idx) in kelas.siswas" :key="siswa.id" class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-4 py-3 text-xs text-slate-400 font-medium text-center">{{ idx + 1 }}</td>
+                            <td class="px-6 py-3 text-sm font-bold text-slate-700 capitalize">
+                                {{ siswa.nama_lengkap }}
+                            </td>
+                            <td class="px-6 py-3 text-sm text-slate-600">
+                                {{ siswa.nama_panggilan || '-' }}
+                            </td>
+                            <td class="px-6 py-3 text-sm font-medium text-slate-500">
+                                {{ siswa.jenis_kelamin === 'Laki-laki' || siswa.jenis_kelamin === 'L' ? 'L' : 'P' }}
+                            </td>
+                            <td class="px-6 py-3 text-sm text-slate-500 font-medium">
+                                {{ siswa.nomor_induk || '-' }}
+                            </td>
+                            <td class="px-6 py-3 text-sm text-slate-500 font-medium">
+                                {{ siswa.nisn || '-' }}
+                            </td>
+                            <td class="px-6 py-3">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="inline-block bg-emerald-50 text-emerald-700 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider w-fit">
+                                        {{ kelas.nama }}
+                                    </span>
+                                    <span v-if="kelas.fase" class="text-[9px] text-slate-400 font-medium pl-1">
+                                        {{ kelas.fase }}
+                                    </span>
                                 </div>
                             </td>
-                            <td class="px-8 py-5">
-                                <span class="text-[10px] font-bold text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-100">{{ siswa.nomor_induk || '-' }}</span>
-                            </td>
-                            <td class="px-8 py-5">
-                                <span :class="siswa.jenis_kelamin === 'Laki-laki' ? 'bg-indigo-50 text-indigo-700' : 'bg-pink-50 text-pink-700'"
-                                    class="text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-xl">
-                                    {{ siswa.jenis_kelamin == 'Laki-laki' ? 'L' : 'P' }}
+                            <td class="px-6 py-3 text-sm text-slate-500">
+                                <span class="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-indigo-100 uppercase tracking-wider">
+                                    {{ kelas.tahun_ajaran?.nama || '-' }}
                                 </span>
                             </td>
-                            <td class="px-8 py-5">
-                                <span class="text-xs font-bold text-slate-500">{{ hitungUmur(siswa.tanggal_lahir) }}</span>
+                            <td class="px-6 py-3 text-sm text-slate-600 font-medium">
+                                {{ siswa.wali_murid?.name || '-' }}
                             </td>
-                            <td class="px-8 py-5 text-right">
-                                <button @click="openDetail(siswa)" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 uppercase tracking-widest">
-                                    Detail Data
-                                </button>
+                            <td class="px-6 py-3 text-right">
+                                <div class="flex justify-end items-center gap-2">
+                                    <button @click="openDetail(siswa)" class="p-2 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-all" title="Detail Siswa">
+                                        <EyeIcon class="w-4 h-4" />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!kelas.siswas?.length">
-                            <td colspan="6" class="px-8 py-16 text-center text-slate-400 italic font-medium">
-                                Belum ada siswa terdaftar di kelompok belajar ini.
+                            <td colspan="10" class="px-8 py-12 text-center text-slate-400 font-medium text-[11px] uppercase tracking-widest">
+                                Belum ada data siswa.
                             </td>
                         </tr>
                     </tbody>
@@ -119,9 +121,9 @@ const hitungUmur = (tglLahir) => {
             </div>
         </div>
 
-        <ModalDetailSiswa
+        <IdentityModal
             :show="isModalOpen" 
-            :student="selectedSiswa" 
+            :anak="selectedSiswa" 
             @close="closeModalDasar" 
         />
     </LayoutGuru>

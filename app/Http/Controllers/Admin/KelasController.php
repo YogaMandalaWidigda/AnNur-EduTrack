@@ -93,20 +93,27 @@ class KelasController extends Controller
 
     public function store(Request $request)
     {
+        // Daftar nama kelas yang diizinkan
+        $allowedNama = ['A1', 'A2', 'A3', 'B1', 'B2'];
+
         $validated = $request->validate([
             'nama' => [
-                'required', 
-                'string', 
-                'max:255',
+                'required',
+                'string',
+                Rule::in($allowedNama),
                 Rule::unique('kelas')->where(function ($query) use ($request) {
-                    return $query->where('tahun_ajaran_id', $request->tahun_ajaran_id);
+                    return $query->where('tahun_ajaran_id', $request->tahun_ajaran_id)
+                                 ->where('semester', $request->semester);
                 })
             ],
+            'semester'        => 'required|integer|in:1,2',
+            'fase'            => 'nullable|string|max:100',
             'tahun_ajaran_id' => 'required|exists:tahun_ajaran,id',
-            'guru_id' => 'nullable|exists:users,id',
+            'guru_id'            => 'nullable|exists:users,id',
             'guru_pendamping_id' => 'nullable|exists:users,id'
         ], [
-            'nama.unique' => 'Nama kelas ini sudah ada di tahun ajaran yang dipilih.'
+            'nama.in'     => 'Nama kelas harus salah satu dari: A1, A2, A3, B1, B2.',
+            'nama.unique' => 'Kelas ' . $request->nama . ' sudah ada di tahun ajaran dan semester yang dipilih.'
         ]);
 
         if ($request->filled('guru_id') && $request->guru_id === $request->guru_pendamping_id) {
@@ -121,20 +128,28 @@ class KelasController extends Controller
     public function update(Request $request, $id)
     {
         $class = Kelas::findOrFail($id);
+
+        // Daftar nama kelas yang diizinkan
+        $allowedNama = ['A1', 'A2', 'A3', 'B1', 'B2'];
+
         $validated = $request->validate([
             'nama' => [
-                'required', 
-                'string', 
-                'max:255',
+                'required',
+                'string',
+                Rule::in($allowedNama),
                 Rule::unique('kelas')->where(function ($query) use ($request) {
-                    return $query->where('tahun_ajaran_id', $request->tahun_ajaran_id);
+                    return $query->where('tahun_ajaran_id', $request->tahun_ajaran_id)
+                                 ->where('semester', $request->semester);
                 })->ignore($id)
             ],
+            'semester'        => 'required|integer|in:1,2',
+            'fase'            => 'nullable|string|max:100',
             'tahun_ajaran_id' => 'required|exists:tahun_ajaran,id',
-            'guru_id' => 'nullable|exists:users,id',
+            'guru_id'            => 'nullable|exists:users,id',
             'guru_pendamping_id' => 'nullable|exists:users,id'
         ], [
-            'nama.unique' => 'Nama kelas ini sudah ada di tahun ajaran yang dipilih.'
+            'nama.in'     => 'Nama kelas harus salah satu dari: A1, A2, A3, B1, B2.',
+            'nama.unique' => 'Kelas ' . $request->nama . ' sudah ada di tahun ajaran dan semester yang dipilih.'
         ]);
 
         if ($request->filled('guru_id') && $request->guru_id === $request->guru_pendamping_id) {

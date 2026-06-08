@@ -112,16 +112,13 @@ class PenggunaController extends Controller
         return back()->with('success', 'Pengguna berhasil dihapus.');
     }
 
-    /**
-     * Helper to validate user requests.
-     */
     protected function validateRequest(Request $request, $id = null)
     {
         $isUpdate = (bool)$id;
 
         return $request->validate([
             'name'     => 'required|string|regex:/^[a-zA-Z\s\.,]+$/|max:255',
-            'username' => 'required|string|alpha_dash|max:255|unique:users,username,' . ($id ?? 'NULL'),
+            'username' => 'required|string|regex:/^[a-zA-Z\s\.,]+$/|max:255|unique:users,username,' . ($id ?? 'NULL'),
             'email'    => 'required|string|email|max:255|unique:users,email,' . ($id ?? 'NULL'),
             'no_hp'    => 'nullable|string|regex:/^08[0-9]+$/|max:20|unique:users,no_hp,' . ($id ?? 'NULL'),
             'role'     => 'required|string',
@@ -132,10 +129,7 @@ class PenggunaController extends Controller
             'no_hp.regex' => 'Format nomor handphone harus angka.',
         ]);
     }
-
-    /**
-     * Helper to delete old profile photo.
-     */
+   
     protected function deleteOldPhoto($path)
     {
         if ($path && Storage::disk('public')->exists($path)) {
