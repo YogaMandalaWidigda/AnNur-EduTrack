@@ -69,6 +69,21 @@ class TimelineController extends Controller
 
         return back()->with('success', 'Comment berhasil dihapus.');
     }
+
+    public function updateComment(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'komentar' => 'required|string|max:1000',
+        ]);
+
+        $comment = TimelineComment::where('user_id', auth()->id())->findOrFail($id);
+        
+        $comment->update([
+            'komentar' => $validated['komentar'],
+        ]);
+
+        return back()->with('success', 'Comment berhasil diperbarui.');
+    }
 }
 
 

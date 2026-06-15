@@ -7,7 +7,7 @@ defineProps({
 </script>
 
 <template>
-    <div v-if="links.length > 3" class="flex flex-wrap justify-center gap-1 mt-6">
+    <div v-if="links && links.length > 3" class="flex flex-wrap justify-center gap-1 w-full">
         <template v-for="(link, key) in links" :key="key">
             <div 
                 v-if="link.url === null" 

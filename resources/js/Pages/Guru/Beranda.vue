@@ -93,9 +93,9 @@ const dateNow = new Date().toLocaleDateString('id-ID', {
                                 <Link v-if="kelas" :href="route('guru.kelas.show', kelas.id)" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 uppercase tracking-widest">Detail &rarr;</Link>
                             </div>
                             <div class="overflow-x-auto">
-                                <table class="w-full text-left text-xs">
-                                    <thead>
-                                        <tr class="bg-slate-50/50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                <table class="w-full text-left text-xs relative">
+                                    <thead class="bg-white border-b border-slate-100">
+                                        <tr class="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50/50">
                                             <th class="px-8 py-3">Nama Siswa</th>
                                             <th class="px-8 py-3">Gender</th>
                                             <th class="px-8 py-3 text-center">Mingguan Ini</th>
@@ -104,7 +104,7 @@ const dateNow = new Date().toLocaleDateString('id-ID', {
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-50">
-                                        <tr v-for="siswa in (kelas?.siswas || [])" :key="siswa.id">
+                                        <tr v-for="siswa in (kelas?.siswas?.slice(0, 5) || [])" :key="siswa.id">
                                             <td class="px-8 py-4 font-bold text-slate-700 capitalize">{{ siswa.nama_lengkap }}</td>
                                             <td class="px-8 py-4">
                                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" :class="siswa.jenis_kelamin === 'Laki-laki' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-pink-50 text-pink-600 border-pink-100'">

@@ -47,11 +47,21 @@ class BerandaController extends Controller
                     ->where('tanggal', $tanggalMulaiMinggu)
                     ->exists();
 
-                $siswa->status_bulanan = \App\Models\Penilaian::where('siswa_id', $siswa->id)
+                $mingguanCount = \App\Models\Penilaian::where('siswa_id', $siswa->id)
+                    ->where('kelas_id', $selectedKelas->id)
+                    ->where('jenis', 'Mingguan')
+                    ->whereBetween('tanggal', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+                    ->count();
+
+                $totalMinggu = now()->endOfMonth()->day > 28 ? 5 : 4;
+
+                $bulananExists = \App\Models\Penilaian::where('siswa_id', $siswa->id)
                     ->where('kelas_id', $selectedKelas->id)
                     ->where('jenis', 'Bulanan')
                     ->where('tanggal', $awalBulan)
                     ->exists();
+
+                $siswa->status_bulanan = $bulananExists && ($mingguanCount >= $totalMinggu);
 
                 $raport = \App\Models\Raport::where('siswa_id', $siswa->id)
                     ->where('kelas_id', $selectedKelas->id)

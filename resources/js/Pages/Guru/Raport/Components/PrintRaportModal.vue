@@ -70,13 +70,22 @@ const buildRecapText = (tujuans) => {
 
                 <!-- DOKUMEN RAPORT -->
                 <div class="raport-print bg-white shadow-2xl mx-auto mt-12"
-                    style="width: 794px; font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.5; padding: 48px 56px;">
+                    style="position: relative; width: 794px; font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.5; padding: 48px 56px;">
+
+                    <!-- WATERMARK -->
+                    <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 0;">
+                        <img src="/images/TK_REMOVE.png" alt="Watermark" style="width: 450px; opacity: 0.1; filter: grayscale(100%);" />
+                    </div>
 
                     <!-- KOP -->
-                    <div style="text-align:center; margin-bottom: 12px;">
-                        <div style="font-size:14pt; font-weight:900; text-transform:uppercase; letter-spacing:0.5px;">TAMAN KANAK-KANAK ISLAM AN-NUR</div>
-                        <div style="font-size:10pt;">Desa Bungur, Kecamatan Karangrejo, Kabupaten Tulungagung</div>
-                        <div style="font-size:10pt; margin-bottom: 8px;">NSS : 002052618032 &nbsp;&nbsp;&nbsp;&nbsp; NPSN : 69838650 &nbsp;&nbsp;&nbsp;&nbsp; Kode Pos : 66253</div>
+                    <div style="position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 3px double black; padding-bottom: 10px;">
+                        <img src="/images/TK_REMOVE.png" alt="Logo TK" style="width: 80px; height: auto;" />
+                        <div style="text-align:center; flex: 1;">
+                            <div style="font-size:14pt; font-weight:900; text-transform:uppercase; letter-spacing:0.5px;">TAMAN KANAK-KANAK ISLAM AN-NUR</div>
+                            <div style="font-size:10pt;">Desa Bungur, Kecamatan Karangrejo, Kabupaten Tulungagung</div>
+                            <div style="font-size:10pt; margin-bottom: 4px;">NSS : 002052618032 &nbsp;&nbsp;&nbsp;&nbsp; NPSN : 69838650 &nbsp;&nbsp;&nbsp;&nbsp; Kode Pos : 66253</div>
+                        </div>
+                        <div style="width: 80px;"></div>
                     </div>
 
                     <!-- CAPAIAN HASIL BELAJAR HEADER -->
@@ -113,7 +122,7 @@ const buildRecapText = (tujuans) => {
                     <!-- A. PERKEMBANGAN ANAK (HASIL BELAJAR) -->
                     <template v-for="section in curriculumSections" :key="section.key">
                         <div :style="section.key === 'Kokurikuler' ? 'page-break-before: always; margin-top: 8px;' : 'margin-top: 2px;'">
-                            <div style="font-weight:700; text-decoration:underline; margin-bottom:6px;">
+                            <div v-if="section.key === 'Intrakurikuler'" style="font-weight:700; text-decoration:underline; margin-bottom:6px;">
                                 {{ section.label }}
                             </div>
                             <template v-if="section.key === 'Intrakurikuler'">
@@ -148,20 +157,29 @@ const buildRecapText = (tujuans) => {
                             </template>
 
                             <template v-else>
-                                <div style="border:1px solid black; padding:12px 16px; font-size:10.5pt; line-height:1.75; text-align:justify; margin-bottom:20px;">
-                                    <template v-for="(tujuans, elemen) in section.groups" :key="elemen">
-                                        <div style="font-weight:700; text-transform:uppercase; margin-bottom:4px;">{{ elemen }}</div>
-                                        <p v-if="buildRecapText(tujuans)" style="margin-bottom:12px; text-indent: 30px;">
-                                            {{ buildRecapText(tujuans) }}
-                                        </p>
-                                        <p v-else style="margin-bottom:12px; color:#aaa; font-style:italic; text-align:center;">
-                                            Rekap kokurikuler belum diisi.
-                                        </p>
-                                    </template>
-                                    <p v-if="Object.keys(section.groups || {}).length === 0" style="color:#aaa; font-style:italic; text-align:center;">
-                                        Belum ada tujuan pembelajaran untuk bagian ini.
-                                    </p>
-                                </div>
+                                <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:10.5pt;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="border:1px solid black; text-align:center; background-color:#dfa9b9; font-weight:900; text-transform:uppercase; padding:6px 8px; font-size: 11pt;">
+                                                KOKURIKULER
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border:1px solid black; vertical-align:top; padding:12px 16px; text-align:justify; line-height:1.7;">
+                                                <template v-for="(tujuans, elemen) in section.groups" :key="elemen">
+                                                    <template v-for="item in tujuans" :key="item.id">
+                                                        <p v-if="getNarasiText(item)" style="margin-bottom:12px; text-indent: 30px;">
+                                                            {{ getNarasiText(item) }}
+                                                        </p>
+                                                    </template>
+                                                </template>
+                                                <p v-if="Object.keys(section.groups || {}).length === 0" style="color:#aaa; font-style:italic; font-size:9pt; text-align:center;">
+                                                    Belum ada tujuan pembelajaran untuk bagian ini.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </template>
                         </div>
                     </template>

@@ -24,6 +24,19 @@ class PenilaianService
             ->whereBetween('tanggal', [$bulanMulai, $bulanAkhir])
             ->get();
 
+        $endOfMonth = Carbon::parse($tanggalMinggu)->endOfMonth();
+        $totalMinggu = $endOfMonth->day > 28 ? 5 : 4;
+
+        if ($mingguan->count() < $totalMinggu) {
+            Penilaian::where('siswa_id', $siswaId)
+                ->where('kelas_id', $kelasId)
+                ->where('tahun_ajaran_id', $tahunAjaranId)
+                ->where('jenis', 'Bulanan')
+                ->where('tanggal', $bulanMulai)
+                ->delete();
+            return;
+        }
+
         if ($mingguan->isEmpty()) return;
 
         $nilaiAggregate = [];
@@ -107,16 +120,14 @@ class PenilaianService
             ->orderBy('tanggal', 'desc')
             ->get();
 
-        if ($bulanan->isEmpty()) {
-            $bulanan = Penilaian::where('siswa_id', $siswaId)
+        if ($bulanan->count() < 3) {
+            Penilaian::where('siswa_id', $siswaId)
                 ->where('kelas_id', $kelasId)
                 ->where('tahun_ajaran_id', $tahunAjaranId)
-                ->where('jenis', 'Mingguan')
-                ->orderBy('tanggal', 'desc')
-                ->get();
+                ->where('jenis', 'Semester')
+                ->delete();
+            return;
         }
-
-        if ($bulanan->isEmpty()) return;
 
         $nilaiAggregate = [];
         $nilaiCount     = [];

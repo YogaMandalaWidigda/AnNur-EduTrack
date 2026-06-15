@@ -113,6 +113,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::patch('timeline/{id}/toggle-publish',          [AdminTimeline::class, 'togglePublish'])->name('timeline.toggle-publish');
         Route::patch('timeline/comment/{id}/toggle-approval', [AdminTimeline::class, 'toggleCommentApproval'])->name('timeline.comment.toggle-approval');
         Route::post('timeline/{id}/comment',                  [AdminTimeline::class, 'storeComment'])->name('timeline.comment.store');
+        Route::put('timeline/comment/{id}',                   [AdminTimeline::class, 'updateComment'])->name('timeline.comment.update');
         Route::delete('timeline/comment/{id}',                [AdminTimeline::class, 'destroyComment'])->name('timeline.comment.destroy');
     });
 
@@ -149,6 +150,7 @@ Route::middleware(['auth', 'verified', 'role:guru'])
         Route::post('/timeline/{id}',           [GuruTimeline::class, 'update'])->name('timeline.update');
         Route::delete('/timeline/{id}',         [GuruTimeline::class, 'destroy'])->name('timeline.destroy');
         Route::post('/timeline/{id}/comment',   [GuruTimeline::class, 'storeComment'])->name('timeline.comment.store');
+        Route::put('/timeline/comment/{id}',    [GuruTimeline::class, 'updateComment'])->name('timeline.comment.update');
         Route::delete('/timeline/comment/{id}', [GuruTimeline::class, 'destroyComment'])->name('timeline.comment.destroy');
 
         Route::get('/profil',    [ProfilController::class, 'edit'])->name('profil.edit');
@@ -175,6 +177,7 @@ Route::middleware(['auth', 'verified', 'role:wali_murid'])
 
         Route::get('/timeline',                  [WaliTimeline::class, 'index'])->name('timeline.index');
         Route::post('/timeline/{id}/comment',    [WaliTimeline::class, 'storeComment'])->name('timeline.comment');
+        Route::put('/timeline/comment/{id}',     [WaliTimeline::class, 'updateComment'])->name('timeline.comment.update');
         Route::delete('/timeline/comment/{id}',  [WaliTimeline::class, 'destroyComment'])->name('timeline.comment.destroy');
 
         Route::get('/profil',    [ProfilController::class, 'edit'])->name('profil.edit');

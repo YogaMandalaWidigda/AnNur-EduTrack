@@ -15,7 +15,6 @@ class PresensiController extends Controller
     {
         $user = Auth::user();
 
-        // Ambil kelas aktif yang diampu guru ini secara eksklusif
         $kelasList = Kelas::where(function ($q) use ($user) {
             $q->where('guru_id', $user->id)
               ->orWhere('guru_pendamping_id', $user->id);
@@ -23,7 +22,6 @@ class PresensiController extends Controller
             $q->where('is_active', true);
         })->with('tahun_ajaran')->get();
 
-        // Paksa pilih kelas pertama jika guru punya kelas, dan jangan izinkan pilih kelas lain diluar list-nya
         $kelasId = $request->get('kelas_id');
         
         // Verifikasi apakah kelasId tersebut miliknya, jika tidak ada atau bukan miliknya, paksa ke kelas pertama
@@ -40,12 +38,12 @@ class PresensiController extends Controller
         $presensiHariIni = collect();
 
         if ($kelasId) {
-            $kelas = Kelas::with(['siswas' => function($q) use ($search) {
-                if ($search) {
+            $kelas = Kelas::findOrFail($kelasId);
+            $siswas = $kelas->siswas()
+                ->when($search, function($q) use ($search) {
                     $q->where('nama_lengkap', 'like', '%' . $search . '%');
-                }
-            }])->findOrFail($kelasId);
-            $siswas = $kelas->siswas;
+                })
+                ->paginate(10)->withQueryString();
 
             $presensiHariIni = Presensi::where('kelas_id', $kelasId)
                 ->where('tanggal', $tanggal)
@@ -124,21 +122,25 @@ class PresensiController extends Controller
         $siswas = collect();
 
         if ($kelasId) {
-            $kelas = Kelas::with(['siswas' => function($q) use ($search) {
-                if ($search) {
+            $kelas = Kelas::findOrFail($kelasId);
+            $siswas = $kelas->siswas()
+                ->when($search, function($q) use ($search) {
                     $q->where('nama_lengkap', 'like', '%' . $search . '%');
-                }
-            }])->findOrFail($kelasId);
-            $siswas = $kelas->siswas;
+                })
+                ->paginate(10)->withQueryString();
+
+            // Hanya ambil presensi untuk siswa yang ada di halaman ini
+            $siswaIds = $siswas->pluck('id')->toArray();
 
             $presensi = Presensi::where('kelas_id', $kelasId)
+                ->whereIn('siswa_id', $siswaIds)
                 ->whereBetween('tanggal', [
                     $bulan . '-01',
                     now()->parse($bulan . '-01')->endOfMonth()->toDateString(),
                 ])
                 ->get();
 
-            $rekap = $siswas->map(function ($siswa) use ($presensi) {
+            $rekapItems = collect($siswas->items())->map(function ($siswa) use ($presensi) {
                 $data = $presensi->where('siswa_id', $siswa->id);
                 return [
                     'id'         => $siswa->id,
@@ -150,6 +152,9 @@ class PresensiController extends Controller
                     'total'      => $data->count(),
                 ];
             });
+
+            // Ganti data siswas agar memuat rekap sebagai items-nya, tetap menjaga paginasi
+            $rekap = $rekapItems;
         }
 
         return Inertia::render('Guru/Presensi/Rekap', [
@@ -157,6 +162,7 @@ class PresensiController extends Controller
             'kelasId'   => (int) $kelasId,
             'bulan'     => $bulan,
             'rekap'     => $rekap,
+            'siswas'    => $siswas,
             'filters'   => $request->only(['search', 'kelas_id', 'bulan']),
         ]);
     }

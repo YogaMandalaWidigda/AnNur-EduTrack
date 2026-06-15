@@ -4,11 +4,12 @@ import { Head, useForm, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import { debounce } from 'lodash';
 import { MagnifyingGlassIcon, CalendarDaysIcon, UsersIcon } from '@heroicons/vue/24/outline';
+import Paginasi from '@/Components/Paginasi.vue';
 
 const props = defineProps({
     kelasList: Array,
     selectedKelas: Object,
-    siswas: Array,
+    siswas: Object,
     presensiHariIni: Object, 
     tanggal: String,
     kelasId: Number,
@@ -20,7 +21,7 @@ const selectedTanggal = ref(props.tanggal);
 const search = ref(props.filters?.search || '');
 
 const buildRows = () => {
-    return (props.siswas || []).map(s => {
+    return (props.siswas?.data || []).map(s => {
         const existing = props.presensiHariIni?.[s.id];
         return {
             siswa_id: s.id,
@@ -146,7 +147,7 @@ const alpha_all = () => rows.value.forEach(r => r.status = 'Alpha');
                         </thead>
                         <tbody class="divide-y divide-slate-50">
                             <tr v-for="(row, idx) in rows" :key="row.siswa_id" class="transition-colors hover:bg-slate-50/50">
-                                <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ idx + 1 }}</td>
+                                <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ ((siswas.current_page - 1) * siswas.per_page) + idx + 1 }}</td>
                                 <td class="px-8 py-5">
                                     <div class="font-bold text-slate-700 text-sm capitalize">{{ row.nama }}</div>
                                 </td>
@@ -172,6 +173,8 @@ const alpha_all = () => rows.value.forEach(r => r.status = 'Alpha');
                         </tbody>
                     </table>
                 </div>
+                
+                <Paginasi class="px-6 py-4 border-t border-slate-100 bg-slate-50/50" :links="siswas?.links || []" />
             </div>
         </div>
     </LayoutGuru>

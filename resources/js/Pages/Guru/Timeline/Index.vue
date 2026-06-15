@@ -12,6 +12,7 @@ import FilterTimeline from '@/Components/Timeline/FilterTimeline.vue';
 import TimelineCard from '@/Components/Timeline/TimelineCard.vue';
 import FormTimeline from '@/Components/Timeline/FormTimeline.vue';
 import DetailTimeline from '@/Components/Timeline/DetailTimeline.vue';
+import Paginasi from '@/Components/Paginasi.vue';
 
 const props = defineProps({ 
     posts: Object, 
@@ -62,6 +63,12 @@ const closeForm = () => { isFormOpen.value = false; editingPost.value = null; };
 
 const onFileChange = (e) => {
     const files = Array.from(e.target.files);
+    
+    if (form.media.length + files.length > 8) {
+        alert('Maksimal upload 8 konten foto/video');
+        return;
+    }
+    
     form.media = [...form.media, ...files];
     files.forEach(f => {
         const url = URL.createObjectURL(f);
@@ -127,10 +134,19 @@ const submitComment = (postId) => {
     });
 };
 
-const deleteComment = (id) => {
-    router.delete(route('guru.timeline.comment.destroy', id), {
+const deleteComment = (commentId) => {
+    if (confirm('Hapus komentar ini?')) {
+        router.delete(route('guru.timeline.comment.destroy', commentId), {
+            preserveScroll: true,
+            onSuccess: () => reloadAndSyncDetail(),
+        });
+    }
+};
+
+const updateComment = (commentId, komentar) => {
+    router.put(route('guru.timeline.comment.update', commentId), { komentar }, {
         preserveScroll: true,
-        onSuccess: reloadAndSyncDetail
+        onSuccess: () => reloadAndSyncDetail(),
     });
 };
 
@@ -205,12 +221,7 @@ const openLightbox = ({ media, index }) => {
         </div>
 
         <!-- Paginasi -->
-        <div v-if="posts.links && posts.links.length > 3" class="flex justify-center mt-8 gap-1">
-            <template v-for="link in posts.links" :key="link.label">
-                <button @click="link.url && router.get(link.url, {}, { preserveState: true })" :disabled="!link.url" v-html="link.label"
-                    class="px-3 py-2 text-xs font-bold rounded-lg transition-all" :class="link.active ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200 disabled:opacity-40'"></button>
-            </template>
-        </div>
+        <Paginasi :links="posts.links" />
 
         <FormTimeline 
             :show="isFormOpen"
@@ -243,6 +254,7 @@ const openLightbox = ({ media, index }) => {
             @close="showDetail = false"
             @submit-comment="submitComment"
             @delete-comment="deleteComment"
+            @update-comment="updateComment"
             @lightbox="openLightbox"
         />
 

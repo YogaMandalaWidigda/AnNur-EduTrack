@@ -141,9 +141,18 @@ const submitComment = (postId) => {
 };
 
 const deleteComment = (id) => {
-    router.delete(route('admin.timeline.comment.destroy', id), {
+    if (confirm('Hapus komentar ini?')) {
+        router.delete(route('admin.timeline.comment.destroy', id), {
+            preserveScroll: true,
+            onSuccess: reloadAndSyncDetail
+        });
+    }
+};
+
+const updateComment = (commentId, komentar) => {
+    router.put(route('admin.timeline.comment.update', commentId), { komentar }, {
         preserveScroll: true,
-        onSuccess: reloadAndSyncDetail
+        onSuccess: () => reloadAndSyncDetail(),
     });
 };
 
@@ -268,6 +277,7 @@ const openLightbox = ({ media, index }) => {
             @close="showDetail = false"
             @submit-comment="submitComment"
             @delete-comment="deleteComment"
+            @update-comment="updateComment"
             @lightbox="openLightbox"
         />
 

@@ -71,8 +71,17 @@ class PenilaianController extends Controller
             // Hapus data rusak (tanggal null, bukan Semester) dari versi lama
             Penilaian::whereNull('tanggal')->where('jenis', '!=', 'Semester')->delete();
 
-            $kelas = Kelas::with(['siswas', 'tahun_ajaran'])->findOrFail($kelasId);
-            $siswas = $kelas->siswas;
+            $kelas = Kelas::with(['tahun_ajaran'])->findOrFail($kelasId);
+            $search = $request->get('search');
+            
+            $siswas = $kelas->siswas()
+                ->when($search, function($q) use ($search) {
+                    $q->where(function($sub) use ($search) {
+                        $sub->where('nama_lengkap', 'like', '%' . $search . '%')
+                            ->orWhere('nomor_induk', 'like', '%' . $search . '%');
+                    });
+                })
+                ->paginate(10)->withQueryString();
 
             $penilaianQuery = Penilaian::where('kelas_id', $kelasId)
                 ->where('tahun_ajaran_id', $selectedYear?->id)

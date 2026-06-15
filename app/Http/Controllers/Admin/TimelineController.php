@@ -156,6 +156,27 @@ class TimelineController extends Controller
     }
 
     /**
+     * Update an existing comment.
+     */
+    public function updateComment(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'komentar' => 'required|string|max:1000',
+        ]);
+
+        $comment = TimelineComment::findOrFail($id);
+        if ($comment->user_id !== auth()->id() && !auth()->user()->hasRole('admin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $comment->update([
+            'komentar' => $validated['komentar'],
+        ]);
+
+        return back()->with('success', 'Komentar berhasil diperbarui.');
+    }
+
+    /**
      * Helper to validate post requests.
      */
     protected function validatePostRequest(Request $request, $isUpdate = false)

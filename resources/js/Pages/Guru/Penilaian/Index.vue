@@ -4,15 +4,16 @@ import { Head, router } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 import { ArrowLeftIcon, CalendarDaysIcon, MagnifyingGlassIcon, XMarkIcon, ArchiveBoxIcon } from '@heroicons/vue/24/outline';
 import FormPenilaian from './Components/FormPenilaian.vue';
+import Paginasi from '@/Components/Paginasi.vue';
+import { debounce } from 'lodash';
 
 const props = defineProps({
     kelasList:       Array,
     kelas:           Object,
     kelasId:         Number,
     tahunAjaran:     Object,
-    activeYear:      Object,
     years:           Array,
-    siswas:          Array,
+    siswas:          Object,
     penilaianData:   Object,
     curriculumItems: Object, 
     narasiMap:       Object, 
@@ -29,30 +30,25 @@ const activeSiswaId   = ref(null);
 const success         = ref(false);
 const searchQuery     = ref('');
 
-const filteredSiswas = computed(() => {
-    if (!searchQuery.value.trim()) return props.siswas || [];
-    const q = searchQuery.value.toLowerCase().trim();
-    return (props.siswas || []).filter(s =>
-        s.nama_lengkap?.toLowerCase().includes(q) ||
-        s.nomor_induk?.toLowerCase().includes(q)
-    );
-});
+const setFilter = () => {
+    const params = {
+        kelas_id: selectedKelasId.value,
+        tahun_ajaran_id: selectedYearId.value,
+        jenis: selectedJenis.value,
+        search: searchQuery.value,
+    };
+    if (selectedJenis.value === 'Mingguan') {
+        params.bulan = selectedBulan.value;
+        params.minggu = selectedMinggu.value;
+    } else if (selectedJenis.value === 'Bulanan') {
+        params.tanggal = selectedTanggal.value;
+    }
+    router.get(route('guru.penilaian.index'), params, { preserveState: true, replace: true });
+};
 
-// Pagination
-const currentPage = ref(1);
-const pageSize = ref(10); // Menampilkan 10 siswa per halaman
-
-const totalPages = computed(() => Math.ceil((filteredSiswas.value?.length || 0) / pageSize.value));
-
-const paginatedSiswas = computed(() => {
-    const start = (currentPage.value - 1) * pageSize.value;
-    const end = start + pageSize.value;
-    return filteredSiswas.value.slice(start, end);
-});
-
-watch(searchQuery, () => {
-    currentPage.value = 1;
-});
+watch(searchQuery, debounce(() => {
+    setFilter();
+}, 500));
 
 const selectedJenis = ref(props.filters?.jenis || 'Bulanan');
 const selectedBulan = ref(props.filters?.bulan || new Date().toISOString().slice(0, 7));
@@ -68,20 +64,7 @@ const mingguOptions = computed(() => {
     return Array.from({ length: props.totalMinggu || 5 }, (_, i) => i + 1);
 });
 
-const setFilter = () => {
-    const params = {
-        kelas_id: selectedKelasId.value,
-        tahun_ajaran_id: selectedYearId.value,
-        jenis: selectedJenis.value,
-    };
-    if (selectedJenis.value === 'Mingguan') {
-        params.bulan = selectedBulan.value;
-        params.minggu = selectedMinggu.value;
-    } else if (selectedJenis.value === 'Bulanan') {
-        params.tanggal = selectedTanggal.value;
-    }
-    router.get(route('guru.penilaian.index'), params, { preserveState: false });
-};
+
 
 const setJenis = (jenis) => {
     selectedJenis.value = jenis;
@@ -139,7 +122,7 @@ const handleSuccess = () => {
     activeSiswaId.value = null;
 };
 
-const activeSiswa = computed(() => props.siswas?.find(s => s.id === activeSiswaId.value));
+const activeSiswa = computed(() => props.siswas?.data?.find(s => s.id === activeSiswaId.value));
 
 </script>
 
@@ -259,14 +242,17 @@ const activeSiswa = computed(() => props.siswas?.find(s => s.id === activeSiswaI
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-50">
-                                    <tr v-for="(siswa, idx) in paginatedSiswas" :key="siswa.id" class="transition-colors">
-                                        <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ ((currentPage - 1) * pageSize) + idx + 1 }}</td>
+                                    <tr v-for="(siswa, idx) in siswas.data" :key="siswa.id" class="transition-colors">
+                                        <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ ((siswas.current_page - 1) * siswas.per_page) + idx + 1 }}</td>
                                         <td class="px-8 py-5">
                                             <div class="font-bold text-slate-700 capitalize">{{ siswa.nama_lengkap }}</div>
                                         </td>
                                         <td class="px-8 py-5 text-center">
-                                            <span v-if="penilaianData?.[siswa.id]" class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-emerald-100">
+                                            <span v-if="penilaianData?.[siswa.id] && canEdit(siswa)" class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-emerald-100">
                                                 Sudah Dinilai
+                                            </span>
+                                            <span v-else-if="(!canEdit(siswa)) && ((selectedJenis === 'Bulanan' && arsipCounts?.[siswa.id]?.mingguan_bulan_ini > 0) || (selectedJenis === 'Semester' && arsipCounts?.[siswa.id]?.bulanan > 0))" class="bg-amber-50 text-amber-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-amber-100">
+                                                Belum Lengkap
                                             </span>
                                             <span v-else class="bg-slate-50 text-slate-400 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border border-slate-100">
                                                 Belum Ada Nilai
@@ -289,7 +275,7 @@ const activeSiswa = computed(() => props.siswas?.find(s => s.id === activeSiswaI
                                             </div>
                                         </td>
                                     </tr>
-                                    <tr v-if="!paginatedSiswas.length">
+                                    <tr v-if="!siswas.data.length">
                                         <td colspan="4" class="px-8 py-16 text-center text-slate-400 italic font-medium">
                                             {{ searchQuery ? 'Tidak ada siswa yang cocok dengan pencarian "' + searchQuery + '"' : 'Tidak ada data siswa ditemukan' }}
                                         </td>
@@ -299,21 +285,7 @@ const activeSiswa = computed(() => props.siswas?.find(s => s.id === activeSiswaI
                         </div>
                         
                         <!-- Paginasi -->
-                        <div v-if="Object.keys(curriculumItems || {}).length > 0 && totalPages > 1" class="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/30">
-                            <span class="text-xs font-bold text-slate-400">
-                                Halaman {{ currentPage }} dari {{ totalPages }} (Total: {{ filteredSiswas.length }} siswa)
-                            </span>
-                            <div class="flex gap-2">
-                                <button @click="currentPage--" :disabled="currentPage === 1"
-                                    class="px-4 py-2 text-xs font-bold bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
-                                    Sebelumnya
-                                </button>
-                                <button @click="currentPage++" :disabled="currentPage === totalPages"
-                                    class="px-4 py-2 text-xs font-bold bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
-                                    Selanjutnya
-                                </button>
-                            </div>
-                        </div>
+                        <Paginasi class="px-6 py-4 border-t border-slate-100 bg-slate-50/50" :links="siswas?.links || []" />
                     </div>
                 </div>
 

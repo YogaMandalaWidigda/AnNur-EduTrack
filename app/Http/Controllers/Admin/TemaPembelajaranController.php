@@ -128,7 +128,7 @@ class TemaPembelajaranController extends Controller
     public function storeTujuan(Request $request, $tema_id)
     {
         $validated = $request->validate([
-            'elemen_id' => 'required|exists:elemen_pembelajaran,id',
+            'elemen_id' => 'nullable|exists:elemen_pembelajaran,id',
             'kelas_id' => 'nullable|exists:kelas,id',
             'deskripsi' => 'required|string',
         ]);
@@ -153,7 +153,7 @@ class TemaPembelajaranController extends Controller
         $tujuan = TujuanPembelajaran::findOrFail($id);
         
         $validated = $request->validate([
-            'elemen_id' => 'required|exists:elemen_pembelajaran,id',
+            'elemen_id' => 'nullable|exists:elemen_pembelajaran,id',
             'kelas_id' => 'nullable|exists:kelas,id',
             'deskripsi' => 'required|string',
         ]);

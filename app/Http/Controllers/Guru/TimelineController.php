@@ -184,6 +184,21 @@ class TimelineController extends Controller
     }
 
     /**
+     * Update teacher's own comment.
+     */
+    public function updateComment(Request $request, $id)
+    {
+        $validated = $request->validate(['komentar' => 'required|string|max:1000']);
+        $comment = TimelineComment::where('user_id', auth()->id())->findOrFail($id);
+        
+        $comment->update([
+            'komentar' => $validated['komentar'],
+        ]);
+
+        return back()->with('success', 'Komentar berhasil diperbarui.');
+    }
+
+    /**
      * Validation Helper.
      */
     protected function validatePostRequest(Request $request, $isUpdate = false)

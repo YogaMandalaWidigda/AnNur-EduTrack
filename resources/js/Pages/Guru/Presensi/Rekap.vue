@@ -4,12 +4,14 @@ import { Head, router } from '@inertiajs/vue3';
 import { ref, computed, watch } from 'vue';
 import { debounce } from 'lodash';
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
+import Paginasi from '@/Components/Paginasi.vue';
 
 const props = defineProps({
     kelasList: Array,
     kelasId:   Number,
     bulan:     String,
     rekap:     Array,
+    siswas:    Object,
     filters:   Object,
 });
 
@@ -67,7 +69,7 @@ watch(search, debounce(setFilter, 300));
                         </thead>
                         <tbody class="divide-y divide-slate-50">
                             <tr v-for="(r, idx) in rekap" :key="r.id" class="transition-colors">
-                                <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ idx + 1 }}</td>
+                                <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ ((siswas.current_page - 1) * siswas.per_page) + idx + 1 }}</td>
                                 <td class="px-8 py-5 font-bold text-slate-700 capitalize">{{ r.nama }}</td>
                                 <td class="px-8 py-5 text-center">
                                     <span class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1.5 rounded-lg text-[10px] border border-emerald-100">{{ r.hadir }}</span>
@@ -91,6 +93,8 @@ watch(search, debounce(setFilter, 300));
                         </tbody>
                     </table>
                 </div>
+                
+                <Paginasi class="px-6 py-4 border-t border-slate-100 bg-slate-50/50" :links="siswas?.links || []" />
             </div>
         </div>
     </LayoutGuru>

@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue';
 import { UserCircleIcon } from '@heroicons/vue/24/solid';
 const props = defineProps({
     post: Object,
@@ -7,6 +8,24 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['detail', 'edit', 'delete', 'lightbox']);
+
+const activeIndex = ref(0);
+
+const nextSlide = () => {
+    if (activeIndex.value < props.post.media.length - 1) {
+        activeIndex.value++;
+    } else {
+        activeIndex.value = 0;
+    }
+};
+
+const prevSlide = () => {
+    if (activeIndex.value > 0) {
+        activeIndex.value--;
+    } else {
+        activeIndex.value = props.post.media.length - 1;
+    }
+};
 
 const formatDate = (d) => {
     if (!d) return '-';
@@ -50,17 +69,23 @@ const getUserAvatarUrl = (user) => user?.profile_photo_url || (user?.profile_pho
         </div>
 
         <!-- Media Preview -->
-        <div v-if="post.media && post.media.length > 0" class="px-5 pb-3">
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-                <div v-for="(m, i) in post.media.slice(0, 4)" :key="m.id" @click="emit('lightbox', { media: post.media, index: i })" class="relative rounded-xl overflow-hidden bg-slate-100 border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity aspect-square">
-                    <img v-if="m.tipe === 'image'" :src="m.url" class="w-full h-full object-cover" />
-                    <div v-else class="w-full h-full flex items-center justify-center bg-slate-800">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div v-if="post.media && post.media.length > 0" class="px-5 pb-3 relative group">
+            <div @click="emit('lightbox', { media: post.media, index: activeIndex })" class="relative w-full h-80 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 cursor-pointer hover:opacity-95 transition-opacity">
+                <img v-if="post.media[activeIndex].tipe === 'image'" :src="post.media[activeIndex].url" class="w-full h-full object-contain" />
+                <div v-else class="w-full h-full flex items-center justify-center bg-slate-800 relative">
+                    <video :src="post.media[activeIndex].url" class="w-full h-full object-contain"></video>
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                        <svg class="w-12 h-12 text-white opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
-                <div v-if="post.media.length > 4" @click="emit('lightbox', { media: post.media, index: 4 })" class="rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-200 transition-colors aspect-square">
-                    <span class="text-sm font-bold text-slate-500">+{{ post.media.length - 4 }}</span>
+                <div v-if="post.media.length > 1" class="absolute top-3 right-3 bg-black/50 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/20 z-10">
+                    {{ activeIndex + 1 }} / {{ post.media.length }}
                 </div>
+            </div>
+
+            <!-- Dots -->
+            <div v-if="post.media.length > 1" class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 bg-black/30 px-2 py-1.5 rounded-full backdrop-blur-sm">
+                <button v-for="(_, i) in post.media" :key="i" @click.stop="activeIndex = i" :class="['w-1.5 h-1.5 rounded-full transition-all', activeIndex === i ? 'bg-white w-3' : 'bg-white/60 hover:bg-white']"></button>
             </div>
         </div>
 

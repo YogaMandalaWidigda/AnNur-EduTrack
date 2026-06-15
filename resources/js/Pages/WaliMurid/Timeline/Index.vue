@@ -59,9 +59,18 @@ const submitComment = (postId) => {
 };
 
 const deleteComment = (commentId) => {
-    router.delete(route('wali-murid.timeline.comment.destroy', commentId), {
+    if (confirm('Hapus komentar ini?')) {
+        router.delete(route('wali-murid.timeline.comment.destroy', commentId), {
+            preserveScroll: true,
+            onSuccess: reloadAndSyncDetail
+        });
+    }
+};
+
+const updateComment = (commentId, komentar) => {
+    router.put(route('wali-murid.timeline.comment.update', commentId), { komentar }, {
         preserveScroll: true,
-        onSuccess: reloadAndSyncDetail
+        onSuccess: () => reloadAndSyncDetail(),
     });
 };
 
@@ -139,6 +148,7 @@ const openLightbox = ({ media, index }) => {
             @close="showDetail = false"
             @submit-comment="submitComment"
             @delete-comment="deleteComment"
+            @update-comment="updateComment"
             @lightbox="openLightbox"
         />
 

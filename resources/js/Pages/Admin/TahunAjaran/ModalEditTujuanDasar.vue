@@ -99,6 +99,7 @@ const saveNarasi = (nilai) => {
                     <div>
                         <LabelInput value="Elemen Master" class="text-xs font-semibold text-slate-600 mb-1" />
                         <select v-model="form.elemen_id" class="w-full border-slate-200 rounded-xl py-2.5 px-4 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer bg-white">
+                            <option :value="null">Umum (Tanpa Elemen)</option>
                             <option v-for="el in elements" :key="el.id" :value="el.id">{{ el.nama }}</option>
                         </select>
                         <PesanErrorInput :message="form.errors.elemen_id" class="mt-1" />

@@ -1,13 +1,15 @@
 <script setup>
 import LayoutGuru from '@/Layouts/LayoutGuru.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+import { debounce } from 'lodash';
+import Paginasi from '@/Components/Paginasi.vue';
 
 const props = defineProps({
     kelasList: Array, kelas: Object, kelasId: Number,
     tahunAjaran: Object, activeYear: Object, years: Array,
-    siswas: Array, raportData: Object, semesterPenilaianData: Object, filters: Object,
+    siswas: Object, raportData: Object, semesterPenilaianData: Object, filters: Object,
 });
 
 const selectedKelasId = ref(props.kelasId || props.kelasList[0]?.id);
@@ -17,33 +19,25 @@ const searchQuery = ref('');
 const sortOrder = ref('asc');
 
 const filteredSiswas = computed(() => {
-    let list = props.siswas || [];
-    
-    if (searchQuery.value.trim()) {
-        const q = searchQuery.value.toLowerCase().trim();
-        list = list.filter(s =>
-            s.nama_lengkap?.toLowerCase().includes(q) ||
-            s.nomor_induk?.toLowerCase().includes(q)
-        );
-    }
-    
-    list = [...list].sort((a, b) => {
-        const nameA = a.nama_lengkap ? a.nama_lengkap.toLowerCase() : '';
-        const nameB = b.nama_lengkap ? b.nama_lengkap.toLowerCase() : '';
-        if (nameA < nameB) return sortOrder.value === 'asc' ? -1 : 1;
-        if (nameA > nameB) return sortOrder.value === 'asc' ? 1 : -1;
-        return 0;
-    });
-    
-    return list;
+    return props.siswas?.data || [];
 });
 
 const setFilter = () => {
     router.get(route('guru.raport.index'), {
         kelas_id: selectedKelasId.value,
         tahun_ajaran_id: selectedYearId.value,
-    }, { preserveState: false });
+        search: searchQuery.value,
+        sort: sortOrder.value,
+    }, { preserveState: true, replace: true });
 };
+
+watch(searchQuery, debounce(() => {
+    setFilter();
+}, 500));
+
+watch(sortOrder, () => {
+    setFilter();
+});
 
 const onKelasChange = () => setFilter();
 
@@ -97,8 +91,8 @@ const getStatus = (siswaId) => {
                 </div>
                
             </div>
-            <div v-if="!siswas?.length" class="py-20 text-center text-slate-400 italic">
-                Pilih kelas untuk melihat daftar siswa.
+            <div v-if="!siswas?.data?.length" class="py-20 text-center text-slate-400 italic">
+                Belum ada siswa yang terdaftar di kelas ini.
             </div>
             <div v-else-if="!filteredSiswas.length" class="py-20 text-center text-slate-400 italic font-medium">
                 Tidak ada siswa yang cocok dengan pencarian "{{ searchQuery }}"
@@ -116,7 +110,7 @@ const getStatus = (siswaId) => {
                     </thead>
                     <tbody class="divide-y divide-slate-50">
                         <tr v-for="(siswa, idx) in filteredSiswas" :key="siswa.id" class="hover:bg-slate-50/50 transition-colors">
-                            <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ idx + 1 }}</td>
+                            <td class="px-8 py-5 text-slate-400 font-bold text-xs">{{ ((siswas.current_page - 1) * siswas.per_page) + idx + 1 }}</td>
                             <td class="px-8 py-5">
                                 <div class="font-bold text-slate-700 capitalize">{{ siswa.nama_lengkap }}</div>
                                 <div class="text-[10px] text-slate-400 uppercase tracking-wider">{{ siswa.nomor_induk || '-' }}</div>
@@ -153,6 +147,8 @@ const getStatus = (siswaId) => {
                     </tbody>
                 </table>
             </div>
+            
+            <Paginasi class="px-6 py-4 border-t border-slate-100 bg-slate-50/50" :links="siswas?.links || []" />
         </div>
     </LayoutGuru>
 </template>

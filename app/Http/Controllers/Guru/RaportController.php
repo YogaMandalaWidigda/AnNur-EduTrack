@@ -45,10 +45,25 @@ class RaportController extends Controller
         $kelas = null;
 
         if ($kelasId) {
-            $kelas = Kelas::with(['siswas', 'tahun_ajaran'])->findOrFail($kelasId);
-            $siswas = $kelas->siswas;
+            $kelas = Kelas::with(['tahun_ajaran'])->findOrFail($kelasId);
+            $search = $request->get('search');
+            
+            $siswas = $kelas->siswas()
+                ->when($search, function($q) use ($search) {
+                    $q->where(function($sub) use ($search) {
+                        $sub->where('nama_lengkap', 'like', '%' . $search . '%')
+                            ->orWhere('nomor_induk', 'like', '%' . $search . '%');
+                    });
+                })
+                ->orderBy('nama_lengkap', $request->get('sort', 'asc'))
+                ->paginate(10)->withQueryString();
+
+            // Hanya ambil raport untuk siswa di page ini
+            $siswaIds = $siswas->pluck('id')->toArray();
+
             $raportData = Raport::where('kelas_id', $kelasId)
                 ->where('tahun_ajaran_id', $selectedYear?->id)
+                ->whereIn('siswa_id', $siswaIds)
                 ->get()->keyBy('siswa_id');
 
             // Cek apakah tiap siswa sudah punya penilaian semester
@@ -85,7 +100,7 @@ class RaportController extends Controller
 
         $kelas = Kelas::where(function ($q) use ($user) {
             $q->where('guru_id', $user->id)->orWhere('guru_pendamping_id', $user->id);
-        })->with(['tahun_ajaran', 'siswas'])->findOrFail($kelasId);
+        })->with(['tahun_ajaran', 'siswas', 'guru'])->findOrFail($kelasId);
 
         $siswa = $kelas->siswas->firstWhere('id', $siswaId);
         abort_if(!$siswa, 404, 'Siswa tidak ditemukan di kelas ini.');

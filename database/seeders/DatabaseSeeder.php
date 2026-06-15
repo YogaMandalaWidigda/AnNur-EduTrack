@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             KelasSeeder::class,
             SiswaSeeder::class,
             NarasiPenilaianSeeder::class,
+            PenilaianDanRaportSeeder::class,
         ]);
     }
 }
